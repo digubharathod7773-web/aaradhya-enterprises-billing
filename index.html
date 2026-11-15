@@ -252,7 +252,25 @@ async function openInvoice(){hideAllPages();invoicePage.style.display="block";aw
 async function loadInvoiceDropdowns(){let c=invoiceCustomer;c.innerHTML='<option value="">Select Customer</option>';invoiceCustomerPhones={};let {data:cs,error:ce}=await db.from("parties").select("id,name,phone").is("deleted_at",null).in("party_type",["CUSTOMER","BOTH"]).order("name");if(ce)invoiceMessage.innerText="Customer load error: "+ce.message;(cs||[]).forEach(x=>{c.add(new Option(x.name,x.id));invoiceCustomerPhones[x.id]={name:x.name,phone:x.phone||""}});let {data:ps,error:pe}=await db.from("products").select("id,product_name,hsn_code,sales_price,gst_percentage").is("deleted_at",null).order("product_name");if(pe){invoiceMessage.innerText="Product load error: "+pe.message;return}invoiceProducts=ps||[];if(!invoiceProducts.length)invoiceMessage.innerText="Please add products first in Products & Stock."}
 function resetEditStatus(){let e=document.getElementById("editStatus");e.style.display="none";e.innerText=""}
 function newInvoice(){editingInvoiceId=null;invoiceItemsAlreadySaved=false;document.getElementById("whatsappInvoiceBtn").disabled=true;resetEditStatus();invoiceNumber.value="Save to generate";invoiceDate.value=new Date().toISOString().slice(0,10);invoiceCustomer.value="";invoiceItems.innerHTML="";discount.value=0;paidAmount.value=0;invoiceNotes.value="";invoiceMessage.innerText="";saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Save Invoice";addInvoiceRow();calculateInvoice()}
-function addInvoiceRow(data=null){let tr=document.createElement("tr");tr.className="invoice-line";let options=invoiceProducts.map(p=>`<option value="${p.id}">${escapeHTML(p.product_name)}</option>`).join("");tr.innerHTML=`<td class="sales-sr-no"></td><td><select class="pselect" onchange="selectInvoiceProduct(this)"><option value="">Select Product</option>${options}</select></td><td><input class="hsn" readonly></td><td><input class="qty" type="number" min=".01" step=".01" value="1" oninput="calculateInvoice()"></td><td><input class="rate" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td><input class="gst" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td class="taxable">0.00</td><td class="lineTotal">0.00</td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove();renumberSalesRows();calculateInvoice()">X</button></td>`;invoiceItems.appendChild(tr);renumberSalesRows();if(data){let sel=tr.querySelector(".pselect");if(data.product_id&&!invoiceProducts.some(p=>String(p.id)===String(data.product_id)))sel.add(new Option(data.description||"Saved product",data.product_id));sel.value=data.product_id||"";tr.querySelector(".hsn").value=data.hsn_code||"";tr.querySelector(".qty").value=data.quantity??1;tr.querySelector(".rate").value=data.rate??0;tr.querySelector(".gst").value=data.gst_percentage??0;calculateInvoice()}}
+function addInvoiceRow(data=null){
+ let tr=document.createElement("tr");tr.className="invoice-line";
+ let options=invoiceProducts.map(p=>`<option value="${p.id}">${escapeHTML(p.product_name)}</option>`).join("");
+ tr.innerHTML=`<td class="sales-sr-no"></td><td><select class="pselect" onchange="selectInvoiceProduct(this)"><option value="">Select Product</option>${options}</select></td><td><input class="hsn" readonly></td><td><input class="qty" type="number" min=".01" step=".01" value="1" oninput="calculateInvoice()"></td><td><input class="rate" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td><input class="gst" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td class="taxable">0.00</td><td class="lineTotal">0.00</td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove();renumberSalesRows();calculateInvoice()">X</button></td>`;
+ invoiceItems.appendChild(tr);renumberSalesRows();
+ if(data){
+  tr.dataset.savedItem="true";
+  let sel=tr.querySelector(".pselect");
+  if(data.product_id&&!invoiceProducts.some(p=>String(p.id)===String(data.product_id)))sel.add(new Option(data.description||"Saved product",data.product_id));
+  sel.value=data.product_id||"";
+  tr.querySelector(".hsn").value=data.hsn_code||"";
+  tr.querySelector(".qty").value=data.quantity??1;
+  tr.querySelector(".rate").value=data.rate??0;
+  tr.querySelector(".gst").value=data.gst_percentage??0;
+  tr.querySelectorAll("select,input").forEach(el=>el.disabled=true);
+  tr.querySelector("button").disabled=true;
+  calculateInvoice();
+ }else{tr.dataset.savedItem="false"}
+}
 function renumberSalesRows(){document.querySelectorAll('#invoiceItems tr').forEach((tr,i)=>{const c=tr.querySelector('.sales-sr-no');if(c)c.innerText=i+1})}
 function selectInvoiceProduct(sel){let p=invoiceProducts.find(x=>String(x.id)===sel.value),tr=sel.closest("tr");tr.querySelector(".hsn").value=p?.hsn_code||"";tr.querySelector(".rate").value=p?.sales_price??0;tr.querySelector(".gst").value=p?.gst_percentage??0;calculateInvoice()}
 function calculateInvoice(){let sub=0,cg=0,sg=0,ig=0;document.querySelectorAll("#invoiceItems tr").forEach(tr=>{let qty=Number(tr.querySelector(".qty").value||0),rate=Number(tr.querySelector(".rate").value||0),gst=Number(tr.querySelector(".gst").value||0),tax=qty*rate,taxAmt=tax*gst/100,total=tax+taxAmt;sub+=tax;if(gstType.value==="INTRA"){cg+=taxAmt/2;sg+=taxAmt/2}else ig+=taxAmt;tr.querySelector(".taxable").innerText=tax.toFixed(2);tr.querySelector(".lineTotal").innerText=total.toFixed(2)});let dis=Math.max(0,Number(discount.value||0)),grand=Math.max(0,sub+cg+sg+ig-dis),paid=Math.max(0,Number(paidAmount.value||0));subTotal.innerText=money(sub);cgstTotal.innerText=money(cg);sgstTotal.innerText=money(sg);igstTotal.innerText=money(ig);grandTotal.innerText=money(grand);balanceAmount.innerText=money(Math.max(0,grand-paid));discountPrint.innerText=money(dis);return {sub,cg,sg,ig,dis,grand,paid}}
@@ -512,13 +530,75 @@ async function shareInvoiceWhatsApp(){
   btn.innerText="Share on WhatsApp";btn.disabled=false;
  } catch(e) { alert(e.message);var button=document.getElementById("whatsappInvoiceBtn");button.innerText="Share on WhatsApp";button.disabled=false; }
 }
-async function openSavedInvoice(id){invoiceMessage.innerText="Loading invoice...";let {data:inv,error}=await db.from("sales_invoices").select("*").eq("id",id).single();if(error){invoiceMessage.innerText="Invoice open error: "+error.message;return}let {data:items,error:itemsError}=await db.from("sales_invoice_items").select("*").eq("invoice_id",id);if(itemsError){invoiceMessage.innerText="Items load error: "+itemsError.message;return}editingInvoiceId=inv.id;invoiceItemsAlreadySaved=(items||[]).length>0;document.getElementById("whatsappInvoiceBtn").disabled=!(items&&items.length);invoiceNumber.value=inv.invoice_no||inv.invoice_number||"";invoiceDate.value=inv.invoice_date||"";invoiceCustomer.value=inv.customer_id||"";gstType.value=inv.gst_type||"INTRA";discount.value=inv.discount??0;paidAmount.value=inv.paid_amount??0;invoiceNotes.value=inv.notes||"";invoiceItems.innerHTML="";if(items&&items.length){items.forEach(it=>addInvoiceRow(it));saveInvoiceBtn.disabled=true;saveInvoiceBtn.innerText="Items Already Saved";invoiceMessage.innerText="This invoice already has "+items.length+" saved item(s). No duplicate items will be added."}else{addInvoiceRow();saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Save Items to Existing Invoice";invoiceMessage.innerText="Existing invoice header loaded. Add/select the product(s), then click Save Items to Existing Invoice."}let status=document.getElementById("editStatus");status.style.display="block";status.innerText="Editing existing invoice "+invoiceNumber.value+" — saving here will NOT create another invoice header.";calculateInvoice();window.scrollTo({top:0,behavior:"smooth"})}
-async function saveInvoice(){let msg=invoiceMessage,btn=saveInvoiceBtn,customer=invoiceCustomer.value,rows=[...document.querySelectorAll("#invoiceItems tr")],tot=calculateInvoice();if(!customer){msg.innerText="Please select a customer";return}if(!rows.length||rows.some(r=>!r.querySelector(".pselect").value||Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please select product and valid quantity in every row";return}if(tot.paid>tot.grand){msg.innerText="Paid amount cannot exceed invoice total";return}if(invoiceItemsAlreadySaved){msg.innerText="Items are already saved for this invoice. Do not save again.";return}btn.disabled=true;
-let invoiceId=editingInvoiceId,savedNumber=invoiceNumber.value;
-if(!invoiceId){msg.innerText="Saving invoice header...";let header={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};let {data:inv,error}=await db.from("sales_invoices").insert([header]).select("id,invoice_number,invoice_no").single();if(error){btn.disabled=false;msg.innerText="Invoice save error: "+error.message;return}invoiceId=inv.id;editingInvoiceId=invoiceId;savedNumber=inv.invoice_no||inv.invoice_number||"Invoice saved";invoiceNumber.value=savedNumber;document.getElementById("editStatus").style.display="block";document.getElementById("editStatus").innerText="Invoice "+savedNumber+" header saved. If item save fails, retry on this same screen; do not create a new invoice."}
-else{msg.innerText="Checking existing items before saving...";let {data:existing,error:checkError}=await db.from("sales_invoice_items").select("id").eq("invoice_id",invoiceId).limit(1);if(checkError){btn.disabled=false;msg.innerText="Could not verify existing items: "+checkError.message+". No item save attempted.";return}if(existing&&existing.length){invoiceItemsAlreadySaved=true;btn.disabled=true;msg.innerText="Items already exist for "+savedNumber+". Saving stopped to prevent duplicates.";return}}
-let items=rows.map(r=>{let p=invoiceProducts.find(x=>String(x.id)===r.querySelector(".pselect").value),q=Number(r.querySelector(".qty").value),rate=Number(r.querySelector(".rate").value),gst=Number(r.querySelector(".gst").value),tax=q*rate,taxAmt=tax*gst/100;return {invoice_id:invoiceId,product_id:p.id,description:p.product_name,hsn_code:p.hsn_code||null,quantity:q,rate,gst_percentage:gst,taxable_amount:tax,cgst:gstType.value==="INTRA"?taxAmt/2:0,sgst:gstType.value==="INTRA"?taxAmt/2:0,igst:gstType.value==="INTER"?taxAmt:0,total:tax+taxAmt}});
-msg.innerText="Saving items to "+savedNumber+"...";let {error:ie}=await db.from("sales_invoice_items").insert(items);btn.disabled=false;if(ie){msg.innerText="Invoice "+savedNumber+" header is saved, but items failed: "+ie.message+". Do NOT click New Invoice. Fix the error and retry Save Items on this same invoice.";saveInvoiceBtn.innerText="Retry Save Items";return}invoiceItemsAlreadySaved=true;btn.disabled=true;btn.innerText="Items Saved";document.getElementById("whatsappInvoiceBtn").disabled=false;msg.innerText="Invoice "+savedNumber+" and "+items.length+" item(s) saved successfully. You can Print / Save PDF or Share on WhatsApp.";loadRecentInvoices()}
+async function openSavedInvoice(id){
+ invoiceMessage.innerText="Loading invoice...";
+ let {data:inv,error}=await db.from("sales_invoices").select("*").eq("id",id).single();
+ if(error){invoiceMessage.innerText="Invoice open error: "+error.message;return}
+ let {data:items,error:itemsError}=await db.from("sales_invoice_items").select("*").eq("invoice_id",id);
+ if(itemsError){invoiceMessage.innerText="Items load error: "+itemsError.message;return}
+ editingInvoiceId=inv.id;invoiceItemsAlreadySaved=(items||[]).length>0;
+ document.getElementById("whatsappInvoiceBtn").disabled=!(items&&items.length);
+ invoiceNumber.value=inv.invoice_no||inv.invoice_number||"";
+ invoiceDate.value=inv.invoice_date||"";invoiceCustomer.value=inv.customer_id||"";
+ gstType.value=inv.gst_type||"INTRA";discount.value=inv.discount??0;
+ paidAmount.value=inv.paid_amount??0;invoiceNotes.value=inv.notes||"";
+ invoiceItems.innerHTML="";
+ (items||[]).forEach(it=>addInvoiceRow(it));
+ addInvoiceRow();
+ saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Add Products & Save Invoice";
+ invoiceMessage.innerText=(items||[]).length
+  ? "Saved products are locked. Add a new product in the blank row, then click Add Products & Save Invoice. Existing products will not be duplicated."
+  : "Existing invoice header loaded. Add product(s), then click Add Products & Save Invoice.";
+ let status=document.getElementById("editStatus");status.style.display="block";
+ status.innerText="Editing existing invoice "+invoiceNumber.value+" — new products will be added to this same invoice number.";
+ calculateInvoice();window.scrollTo({top:0,behavior:"smooth"});
+}
+async function saveInvoice(){
+ let msg=invoiceMessage,btn=saveInvoiceBtn,customer=invoiceCustomer.value;
+ let rows=[...document.querySelectorAll("#invoiceItems tr")];
+ let newRows=rows.filter(r=>r.dataset.savedItem!=="true");
+ let tot=calculateInvoice();
+ if(!customer){msg.innerText="Please select a customer";return}
+ if(!rows.length||rows.some(r=>!r.querySelector(".pselect").value||Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please select a product and valid quantity in every new row";return}
+ if(!newRows.length){msg.innerText="Please add at least one new product before saving.";return}
+ if(tot.paid>tot.grand){msg.innerText="Paid amount cannot exceed invoice total";return}
+ btn.disabled=true;
+ let invoiceId=editingInvoiceId,savedNumber=invoiceNumber.value;
+ if(!invoiceId){
+  msg.innerText="Saving invoice header...";
+  let header={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
+  let {data:inv,error}=await db.from("sales_invoices").insert([header]).select("id,invoice_number,invoice_no").single();
+  if(error){btn.disabled=false;msg.innerText="Invoice save error: "+error.message;return}
+  invoiceId=inv.id;editingInvoiceId=invoiceId;savedNumber=inv.invoice_no||inv.invoice_number||"Invoice saved";invoiceNumber.value=savedNumber;
+  document.getElementById("editStatus").style.display="block";
+  document.getElementById("editStatus").innerText="Invoice "+savedNumber+" header saved. You can safely retry item saving here if needed.";
+ }
+ let items=newRows.map(r=>{
+  let p=invoiceProducts.find(x=>String(x.id)===r.querySelector(".pselect").value);
+  let q=Number(r.querySelector(".qty").value),rate=Number(r.querySelector(".rate").value),gst=Number(r.querySelector(".gst").value),tax=q*rate,taxAmt=tax*gst/100;
+  return {invoice_id:invoiceId,product_id:p.id,description:p.product_name,hsn_code:p.hsn_code||null,quantity:q,rate,gst_percentage:gst,taxable_amount:tax,cgst:gstType.value==="INTRA"?taxAmt/2:0,sgst:gstType.value==="INTRA"?taxAmt/2:0,igst:gstType.value==="INTER"?taxAmt:0,total:tax+taxAmt};
+ });
+ msg.innerText="Adding "+items.length+" new product(s) to "+savedNumber+"...";
+ let {error:itemError}=await db.from("sales_invoice_items").insert(items);
+ if(itemError){btn.disabled=false;btn.innerText="Retry Save Items";msg.innerText="Invoice "+savedNumber+" is safe, but new products could not be saved: "+itemError.message+". Correct the issue and retry on this same invoice.";return}
+ if(invoiceId){
+  let headerUpdate={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
+  let {error:updateError}=await db.from("sales_invoices").update(headerUpdate).eq("id",invoiceId);
+  if(updateError){btn.disabled=false;msg.innerText="Products were added to "+savedNumber+", but invoice totals could not be updated: "+updateError.message+". Please refresh the invoice and check totals.";return}
+ }
+ newRows.forEach(r=>{
+  r.dataset.savedItem="true";
+  r.querySelectorAll("select,input").forEach(el=>el.disabled=true);
+  let remove=r.querySelector("button");if(remove)remove.disabled=true;
+ });
+ invoiceItemsAlreadySaved=true;
+ document.getElementById("whatsappInvoiceBtn").disabled=false;
+ addInvoiceRow();calculateInvoice();
+ btn.disabled=false;btn.innerText="Add Products & Save Invoice";
+ msg.innerText="Successfully added "+items.length+" product(s) to invoice "+savedNumber+". Existing products were not duplicated. You can add more products or Print / Save PDF / Share on WhatsApp.";
+ loadRecentInvoices();
+}
+
 
 /* REMEMBER LAST OPEN PAGE IN THIS BROWSER TAB */
 const AE_PAGE_KEY="ae_billing_last_open_page";
