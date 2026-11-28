@@ -7,13 +7,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}header{background:#172b4d;color:white;padding:18px 22px}header h2{margin:0}.container{max-width:1150px;margin:25px auto;padding:15px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:18px}input,select,textarea{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font:inherit}button{background:#1769e0;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}button:disabled{opacity:.6;cursor:not-allowed}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.item{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 10px #0001;font-weight:bold;cursor:pointer}.small{color:#65738b;font-size:14px}#dashboard,#resetPage,#productPage,#partyPage,#invoicePage,#purchasePage,#expensePage,#recyclePage,#reportsPage,#stockPage,#outstandingPage{display:none}#login{max-width:420px;margin:65px auto}.logout{float:right;background:#e34b4b}.link{background:none;color:#1769e0;padding:8px 0;text-decoration:underline}.secondary{background:#65738b}.danger{background:#dc3545}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:700px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{background:#f0f3f8}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}label{font-size:14px;font-weight:bold}.active-tab{background:#172b4d}.invoice-line input,.purchase-line input{min-width:75px}.totalbox{max-width:420px;margin-left:auto}.totalbox div{display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid #eee}.muted{color:#65738b}.status{padding:10px;background:#eef5ff;border-radius:7px;margin:10px 0}.purchase-line select{min-width:160px}.invoice-line .pselect{width:300px;min-width:300px;max-width:none}.invoice-line td:nth-child(2){min-width:310px} .invoice-product-print{display:none}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}header{background:#172b4d;color:white;padding:18px 22px}header h2{margin:0}.container{max-width:1150px;margin:25px auto;padding:15px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:18px}input,select,textarea{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font:inherit}button{background:#1769e0;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}button:disabled{opacity:.6;cursor:not-allowed}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.item{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 10px #0001;font-weight:bold;cursor:pointer}.small{color:#65738b;font-size:14px}#dashboard,#resetPage,#productPage,#partyPage,#invoicePage,#purchasePage,#expensePage,#recyclePage,#reportsPage,#stockPage,#outstandingPage{display:none}#login{max-width:420px;margin:65px auto}.logout{float:right;background:#e34b4b}.link{background:none;color:#1769e0;padding:8px 0;text-decoration:underline}.secondary{background:#65738b}.danger{background:#dc3545}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:700px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{background:#f0f3f8}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}label{font-size:14px;font-weight:bold}.active-tab{background:#172b4d}.invoice-line input,.purchase-line input{min-width:75px}.totalbox{max-width:420px;margin-left:auto}.totalbox div{display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid #eee}.muted{color:#65738b}.status{padding:10px;background:#eef5ff;border-radius:7px;margin:10px 0}.purchase-line select{min-width:160px}
 @media(max-width:600px){.card{padding:14px}.container{padding:8px}header{padding:14px}}
-@media print{.invoice-line .pselect{display:none!important}.invoice-product-print{display:block!important;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:10px;line-height:1.25;min-width:0}.invoice-line td:nth-child(2){min-width:150px;max-width:190px;white-space:normal}header,.no-print,#invoicePage .card:first-child,#reportsPage>.card:first-child,#stockPage>.card:first-child,#outstandingPage>.card:first-child{display:none!important}#reportsPage{display:block!important}#gstReportPrint{display:block!important}body{background:white}.container{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}#invoicePrint{display:block!important}.invoice-printing #reportsPage,.invoice-printing #gstReportPrint{display:none!important}}
-
-.invoice-payment-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;width:100%;max-width:none;margin:28px 0 8px;padding-top:12px;border-top:1px solid #222;color:#202b3c;font-size:12px;line-height:1.65;break-inside:avoid;page-break-inside:avoid}.invoice-bank-details{flex:1;min-width:0}.invoice-bank-details h4{margin:0 0 5px;font-size:13px}.invoice-bank-details p{margin:0}.invoice-upi-qr{width:125px;flex:0 0 125px;text-align:center}.invoice-upi-qr #upiQrCode{width:112px;height:112px;margin:0 auto 3px}.invoice-upi-qr #upiQrCode img,.invoice-upi-qr #upiQrCode canvas{width:112px!important;height:112px!important;display:block;margin:auto}.invoice-upi-qr strong{font-size:11px}.invoice-authorised-signature{width:170px;flex:0 0 170px;margin-left:auto;text-align:right;padding:0 0 5px;font-size:12px}.invoice-authorised-signature .invoice-signature-line{width:100%;margin-left:auto;margin-right:0}.invoice-signature-line{height:48px;border-bottom:1px solid #222;margin-bottom:6px}.invoice-authorised-signature strong{font-size:12px}@media(max-width:600px){.invoice-payment-footer{gap:10px}.invoice-upi-qr{width:92px;flex-basis:92px}.invoice-upi-qr #upiQrCode,.invoice-upi-qr #upiQrCode img,.invoice-upi-qr #upiQrCode canvas{width:82px!important;height:82px!important}.invoice-authorised-signature{width:125px;flex-basis:125px;font-size:10px}.invoice-signature-line{height:40px}}
+@media print{header,.no-print,#invoicePage .card:first-child,#reportsPage>.card:first-child,#stockPage>.card:first-child,#outstandingPage>.card:first-child{display:none!important}#reportsPage{display:block!important}#gstReportPrint{display:block!important}body{background:white}.container{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}#invoicePrint{display:block!important}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 <header><h2>AARADHYA ENTERPRISES</h2><p>GST Billing & Inventory Management</p></header>
@@ -31,7 +28,7 @@
 <div class="card"><h3 id="formTitle">Add New Product</h3><div class="form-grid">
 <div><label>Product Name *</label><input id="product_name"></div><div><label>Brand Name</label><input id="brand_name" list="brandSuggestions" placeholder="Select or type brand"><datalist id="brandSuggestions"><option value="GIZMORE"></option><option value="OLO"></option></datalist><small class="small">Quick select: GIZMORE / OLO</small></div><div><label>HSN Code</label><input id="hsn_code" placeholder="Enter HSN once for this product"><small class="small">Saved HSN will fill automatically when selecting this product in sales invoice and purchase entry.</small></div><div><label>Category</label><input id="category"></div><div><label>Purchase Price *</label><input id="purchase_price" type="number" min="0" step=".01"></div><div><label>Sales Price *</label><input id="sales_price" type="number" min="0" step=".01"></div><div><label>GST Percentage</label><input id="gst_percentage" type="number" min="0" step=".01"></div><div><label>Opening Stock</label><input id="opening_stock" type="number" min="0" step=".01"></div></div>
 <button id="saveProductBtn" onclick="saveProduct()">Save Product</button><button class="secondary" onclick="clearProductForm()">Clear</button><p id="productMessage"></p></div>
-<div class="card"><h3>Product List</h3><input id="productSearch" placeholder="Search product or brand..." oninput="filterProducts()"><button onclick="loadProducts()">Refresh List</button><div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th>Product</th><th>Brand</th><th>HSN</th><th>Purchase</th><th>Sales</th><th>GST</th><th>Opening Stock</th><th>Current Stock</th><th>Action</th></tr></thead><tbody id="productTable"></tbody></table></div><p id="listMessage" class="small"></p></div>
+<div class="card"><h3>Product List</h3><input id="productSearch" placeholder="Search product or brand..." oninput="filterProducts()"><button onclick="loadProducts()">Refresh List</button> <button onclick="exportAllStockExcel()">Download All Stock Excel</button><div class="table-wrap"><table><thead><tr><th>Product</th><th>Brand</th><th>HSN</th><th>Purchase</th><th>Sales</th><th>GST</th><th>Opening Stock</th><th>Current Stock</th><th>Action</th></tr></thead><tbody id="productTable"></tbody></table></div><p id="listMessage" class="small"></p></div>
 </div>
 <div id="partyPage">
 <div class="card"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2 id="partyHeading">Customer Management</h2><button id="customerTab" onclick="switchParty('CUSTOMER')">Customers</button><button id="supplierTab" onclick="switchParty('SUPPLIER')">Suppliers</button></div>
@@ -48,27 +45,10 @@
 </div>
 <p>Opp. Satyam Hall, Panchasar Road, Morbi 363641<br>GSTIN: 24CATPR6765C1Z7 | Phone: 95108 99998</p><h2>TAX INVOICE</h2></div>
 <div class="form-grid"><div><label>Invoice Number</label><input id="invoiceNumber" readonly></div><div><label>Invoice Date</label><input id="invoiceDate" type="date"></div><div><label>Customer *</label><select id="invoiceCustomer"><option value="">Select Customer</option></select></div><div><label>GST Type</label><select id="gstType" onchange="calculateInvoice()"><option value="INTRA">CGST + SGST (Within Gujarat)</option><option value="INTER">IGST (Outside Gujarat)</option></select></div></div>
-<div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th style="min-width:180px">Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable</th><th>Total</th><th class="no-print">Remove</th></tr></thead><tbody id="invoiceItems"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th style="min-width:180px">Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable</th><th>Total</th><th class="no-print">Remove</th></tr></thead><tbody id="invoiceItems"></tbody></table></div>
 <div class="no-print"><button onclick="addInvoiceRow()">+ Add Product</button></div>
 <div class="totalbox"><div><span>Subtotal</span><b id="subTotal">₹0.00</b></div><div><span>CGST</span><b id="cgstTotal">₹0.00</b></div><div><span>SGST</span><b id="sgstTotal">₹0.00</b></div><div><span>IGST</span><b id="igstTotal">₹0.00</b></div><div><span>Discount (₹)</span><input class="no-print" id="discount" type="number" min="0" value="0" oninput="calculateInvoice()" style="max-width:130px"><b id="discountPrint" class="print-only"></b></div><div><strong>Grand Total</strong><strong id="grandTotal">₹0.00</strong></div><div><span>Paid Amount (₹)</span><input class="no-print" id="paidAmount" type="number" min="0" value="0" oninput="calculateInvoice()" style="max-width:130px"></div><div><span>Balance</span><b id="balanceAmount">₹0.00</b></div></div>
-<div class="invoice-payment-footer">
- <div class="invoice-upi-qr">
-  <div id="upiQrCode"></div>
-  <strong>SCAN TO PAY</strong>
- </div>
- <div class="invoice-bank-details">
-  <h4>BANK DETAILS</h4>
-  <p><b>Bank:</b> HDFC BANK</p>
-  <p><b>Account No.:</b> 50100105910174</p>
-  <p><b>IFSC:</b> HDFC0000306</p>
-  <p><b>UPI ID:</b> digvijaysinhrathod55@ybl</p>
- </div>
- <div class="invoice-authorised-signature">
-  <div class="invoice-signature-line"></div>
-  <strong>Authorised Signature</strong>
- </div>
-</div>
-<div class="no-print"><label>Notes</label><textarea id="invoiceNotes" rows="2" placeholder="Notes (optional)"></textarea><button id="saveInvoiceBtn" onclick="saveInvoice()">Save Invoice</button><button class="secondary" onclick="printSalesInvoice()">Print / Save PDF</button><button class="secondary" id="whatsappInvoiceBtn" onclick="shareInvoiceWhatsApp()" disabled>Share on WhatsApp</button><button class="secondary" onclick="newInvoice()">New Invoice</button><p id="invoiceMessage"></p></div>
+<div class="no-print"><label>Notes</label><textarea id="invoiceNotes" rows="2" placeholder="Notes (optional)"></textarea><button id="saveInvoiceBtn" onclick="saveInvoice()">Save Invoice</button><button class="secondary" onclick="window.print()">Print / Save PDF</button><button class="secondary" id="whatsappInvoiceBtn" onclick="shareInvoiceWhatsApp()" disabled>Share on WhatsApp</button><button class="secondary" onclick="newInvoice()">New Invoice</button><p id="invoiceMessage"></p></div>
 </div></div>
 <div class="card no-print"><h3>Recent Sales Invoices</h3><p class="small">Open an invoice to view or continue saving its items. Existing invoice headers will not be duplicated.</p><button onclick="loadRecentInvoices()">Refresh</button><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer ID</th><th>Total</th><th>Paid</th><th>Action</th></tr></thead><tbody id="recentInvoices"></tbody></table></div></div>
 </div>
@@ -83,7 +63,7 @@
    <div><label>Bill Date *</label><input id="purchaseBillDate" type="date"></div>
    <div><label>GST Type</label><select id="purchaseGstType" onchange="calculatePurchase()"><option value="INTRA">CGST + SGST (Within Gujarat)</option><option value="INTER">IGST (Outside Gujarat)</option></select></div>
   </div>
-  <div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th>Product *</th><th>Qty *</th><th>Purchase Rate ₹</th><th>GST %</th><th>Taxable ₹</th><th>Total ₹</th><th>Remove</th></tr></thead><tbody id="purchaseItems"></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Product *</th><th>Qty *</th><th>Purchase Rate ₹</th><th>GST %</th><th>Taxable ₹</th><th>Total ₹</th><th>Remove</th></tr></thead><tbody id="purchaseItems"></tbody></table></div>
   <button onclick="addPurchaseRow()">+ Add Product</button>
   <div class="totalbox">
    <div><span>Subtotal</span><b id="purchaseSubTotal">₹0.00</b></div>
@@ -131,8 +111,8 @@
    <div><label>Out of Stock Products</label><h3 id="outStockCount">0</h3></div>
    <div><label>Stock Value (Purchase Price)</label><h3 id="stockValue">₹0.00</h3></div>
   </div></div>
-  <div class="card"><h3>⚠️ Low Stock / Out of Stock</h3><div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th>Product</th><th>Brand</th><th>HSN</th><th>Current Stock</th><th>Purchase Price</th><th>Stock Value</th></tr></thead><tbody id="lowStockRows"></tbody></table></div></div>
-  <div class="card"><h3>All Product Stock</h3><div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th>Product</th><th>Brand</th><th>Category</th><th>HSN</th><th>Current Stock</th><th>Purchase Price</th><th>Sales Price</th><th>Stock Value</th><th>Status</th></tr></thead><tbody id="allStockRows"></tbody></table></div></div>
+  <div class="card"><h3>⚠️ Low Stock / Out of Stock</h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>Brand</th><th>HSN</th><th>Current Stock</th><th>Purchase Price</th><th>Stock Value</th></tr></thead><tbody id="lowStockRows"></tbody></table></div></div>
+  <div class="card"><h3>All Product Stock</h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>Brand</th><th>Category</th><th>HSN</th><th>Current Stock</th><th>Purchase Price</th><th>Sales Price</th><th>Stock Value</th><th>Status</th></tr></thead><tbody id="allStockRows"></tbody></table></div></div>
  </div>
 </div>
 
@@ -235,7 +215,7 @@ function clearProductForm(){editingId=null;document.getElementById("formTitle").
 function productForm(){return {product_name:product_name.value.trim(),brand_name:brand_name.value.trim()||null,hsn_code:hsn_code.value.trim()||null,category:category.value.trim()||null,purchase_price:Number(purchase_price.value),sales_price:Number(sales_price.value),gst_percentage:Number(gst_percentage.value||0),opening_stock:Number(opening_stock.value||0)}}
 async function saveProduct(){let msg=document.getElementById("productMessage"),btn=document.getElementById("saveProductBtn"),d=productForm();if(!d.product_name||purchase_price.value===""||sales_price.value===""){msg.innerText="Enter Product Name, Purchase Price and Sales Price";return}if(Object.values(d).some(v=>typeof v==="number"&&(!Number.isFinite(v)||v<0))){msg.innerText="Enter valid non-negative numbers";return}btn.disabled=true;let q=editingId?db.from("products").update(d).eq("id",editingId):db.from("products").insert([{...d,current_stock:d.opening_stock}]);let {error}=await q;btn.disabled=false;if(error){msg.innerText="Error: "+error.message;return}msg.innerText="Product saved successfully";clearProductForm();loadProducts()}
 async function loadProducts(){let tb=document.getElementById("productTable"),m=document.getElementById("listMessage");tb.innerHTML="<tr><td colspan='9'>Loading...</td></tr>";let {data,error}=await db.from("products").select("*").is("deleted_at",null).order("created_at",{ascending:false});if(error){tb.innerHTML="";m.innerText=error.message;return}products=data||[];displayProducts(products)}
-function displayProducts(a){productTable.innerHTML=a.length?a.map((p,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name)}</td><td>${escapeHTML(p.hsn_code)}</td><td>${money(p.purchase_price)}</td><td>${money(p.sales_price)}</td><td>${Number(p.gst_percentage||0)}%</td><td>${Number(p.opening_stock||0)}</td><td><b>${Number(p.current_stock||0)}</b></td><td><button onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join(""):"<tr><td colspan='9'>No products found</td></tr>"}
+function displayProducts(a){productTable.innerHTML=a.length?a.map(p=>`<tr><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name)}</td><td>${escapeHTML(p.hsn_code)}</td><td>${money(p.purchase_price)}</td><td>${money(p.sales_price)}</td><td>${Number(p.gst_percentage||0)}%</td><td>${Number(p.opening_stock||0)}</td><td><b>${Number(p.current_stock||0)}</b></td><td><button onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join(""):"<tr><td colspan='9'>No products found</td></tr>"}
 function filterProducts(){let t=productSearch.value.toLowerCase();displayProducts(products.filter(p=>[p.product_name,p.brand_name,p.hsn_code].some(v=>String(v||"").toLowerCase().includes(t))))}
 function editProduct(id){let p=products.find(x=>String(x.id)===String(id));if(!p)return;editingId=p.id;for(let k of ["product_name","brand_name","hsn_code","category","purchase_price","sales_price","gst_percentage","opening_stock"])document.getElementById(k).value=p[k]??"";formTitle.innerText="Edit Product";saveProductBtn.innerText="Update Product";scrollTo(0,0)}
 async function deleteProduct(id){if(!confirm("Move this product to Recycle Bin?"))return;let {error}=await db.from("products").update({deleted_at:new Date().toISOString()}).eq("id",id);if(error){alert(error.message);return}loadProducts()}
@@ -252,28 +232,8 @@ async function openInvoice(){hideAllPages();invoicePage.style.display="block";aw
 async function loadInvoiceDropdowns(){let c=invoiceCustomer;c.innerHTML='<option value="">Select Customer</option>';invoiceCustomerPhones={};let {data:cs,error:ce}=await db.from("parties").select("id,name,phone").is("deleted_at",null).in("party_type",["CUSTOMER","BOTH"]).order("name");if(ce)invoiceMessage.innerText="Customer load error: "+ce.message;(cs||[]).forEach(x=>{c.add(new Option(x.name,x.id));invoiceCustomerPhones[x.id]={name:x.name,phone:x.phone||""}});let {data:ps,error:pe}=await db.from("products").select("id,product_name,hsn_code,sales_price,gst_percentage").is("deleted_at",null).order("product_name");if(pe){invoiceMessage.innerText="Product load error: "+pe.message;return}invoiceProducts=ps||[];if(!invoiceProducts.length)invoiceMessage.innerText="Please add products first in Products & Stock."}
 function resetEditStatus(){let e=document.getElementById("editStatus");e.style.display="none";e.innerText=""}
 function newInvoice(){editingInvoiceId=null;invoiceItemsAlreadySaved=false;document.getElementById("whatsappInvoiceBtn").disabled=true;resetEditStatus();invoiceNumber.value="Save to generate";invoiceDate.value=new Date().toISOString().slice(0,10);invoiceCustomer.value="";invoiceItems.innerHTML="";discount.value=0;paidAmount.value=0;invoiceNotes.value="";invoiceMessage.innerText="";saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Save Invoice";addInvoiceRow();calculateInvoice()}
-function addInvoiceRow(data=null){
- let tr=document.createElement("tr");tr.className="invoice-line";
- let options=invoiceProducts.map(p=>`<option value="${p.id}">${escapeHTML(p.product_name)}</option>`).join("");
- tr.innerHTML=`<td class="sales-sr-no"></td><td><select class="pselect" title="Select Product" onchange="selectInvoiceProduct(this)"><option value="">Select Product</option>${options}</select><span class="invoice-product-print"></span></td><td><input class="hsn" readonly></td><td><input class="qty" type="number" min=".01" step=".01" value="1" oninput="calculateInvoice()"></td><td><input class="rate" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td><input class="gst" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td class="taxable">0.00</td><td class="lineTotal">0.00</td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove();renumberSalesRows();calculateInvoice()">X</button></td>`;
- invoiceItems.appendChild(tr);renumberSalesRows();
- if(data){
-  tr.dataset.savedItem="true";
-  let sel=tr.querySelector(".pselect");
-  if(data.product_id&&!invoiceProducts.some(p=>String(p.id)===String(data.product_id)))sel.add(new Option(data.description||"Saved product",data.product_id));
-  sel.value=data.product_id||"";
-  tr.querySelector(".invoice-product-print").innerText=sel.selectedOptions[0]?.textContent||data.description||"";
-  tr.querySelector(".hsn").value=data.hsn_code||"";
-  tr.querySelector(".qty").value=data.quantity??1;
-  tr.querySelector(".rate").value=data.rate??0;
-  tr.querySelector(".gst").value=data.gst_percentage??0;
-  tr.querySelectorAll("select,input").forEach(el=>el.disabled=true);
-  tr.querySelector("button").disabled=true;
-  calculateInvoice();
- }else{tr.dataset.savedItem="false"}
-}
-function renumberSalesRows(){document.querySelectorAll('#invoiceItems tr').forEach((tr,i)=>{const c=tr.querySelector('.sales-sr-no');if(c)c.innerText=i+1})}
-function selectInvoiceProduct(sel){let p=invoiceProducts.find(x=>String(x.id)===sel.value),tr=sel.closest("tr");tr.querySelector(".invoice-product-print").innerText=sel.selectedOptions[0]?.textContent||"";tr.querySelector(".hsn").value=p?.hsn_code||"";tr.querySelector(".rate").value=p?.sales_price??0;tr.querySelector(".gst").value=p?.gst_percentage??0;calculateInvoice()}
+function addInvoiceRow(data=null){let tr=document.createElement("tr");tr.className="invoice-line";let options=invoiceProducts.map(p=>`<option value="${p.id}">${escapeHTML(p.product_name)}</option>`).join("");tr.innerHTML=`<td><select class="pselect" onchange="selectInvoiceProduct(this)"><option value="">Select Product</option>${options}</select></td><td><input class="hsn" readonly></td><td><input class="qty" type="number" min=".01" step=".01" value="1" oninput="calculateInvoice()"></td><td><input class="rate" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td><input class="gst" type="number" min="0" step=".01" oninput="calculateInvoice()"></td><td class="taxable">0.00</td><td class="lineTotal">0.00</td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove();calculateInvoice()">X</button></td>`;invoiceItems.appendChild(tr);if(data){let sel=tr.querySelector(".pselect");if(data.product_id&&!invoiceProducts.some(p=>String(p.id)===String(data.product_id)))sel.add(new Option(data.description||"Saved product",data.product_id));sel.value=data.product_id||"";tr.querySelector(".hsn").value=data.hsn_code||"";tr.querySelector(".qty").value=data.quantity??1;tr.querySelector(".rate").value=data.rate??0;tr.querySelector(".gst").value=data.gst_percentage??0;calculateInvoice()}}
+function selectInvoiceProduct(sel){let p=invoiceProducts.find(x=>String(x.id)===sel.value),tr=sel.closest("tr");tr.querySelector(".hsn").value=p?.hsn_code||"";tr.querySelector(".rate").value=p?.sales_price??0;tr.querySelector(".gst").value=p?.gst_percentage??0;calculateInvoice()}
 function calculateInvoice(){let sub=0,cg=0,sg=0,ig=0;document.querySelectorAll("#invoiceItems tr").forEach(tr=>{let qty=Number(tr.querySelector(".qty").value||0),rate=Number(tr.querySelector(".rate").value||0),gst=Number(tr.querySelector(".gst").value||0),tax=qty*rate,taxAmt=tax*gst/100,total=tax+taxAmt;sub+=tax;if(gstType.value==="INTRA"){cg+=taxAmt/2;sg+=taxAmt/2}else ig+=taxAmt;tr.querySelector(".taxable").innerText=tax.toFixed(2);tr.querySelector(".lineTotal").innerText=total.toFixed(2)});let dis=Math.max(0,Number(discount.value||0)),grand=Math.max(0,sub+cg+sg+ig-dis),paid=Math.max(0,Number(paidAmount.value||0));subTotal.innerText=money(sub);cgstTotal.innerText=money(cg);sgstTotal.innerText=money(sg);igstTotal.innerText=money(ig);grandTotal.innerText=money(grand);balanceAmount.innerText=money(Math.max(0,grand-paid));discountPrint.innerText=money(dis);return {sub,cg,sg,ig,dis,grand,paid}}
 async function loadRecentInvoices(){recentInvoices.innerHTML="<tr><td colspan='6'>Loading...</td></tr>";let {data,error}=await db.from("sales_invoices").select("id,invoice_number,invoice_no,invoice_date,customer_id,grand_total,paid_amount").is("deleted_at",null).order("created_at",{ascending:false}).limit(30);if(error){recentInvoices.innerHTML=`<tr><td colspan='6'>${escapeHTML(error.message)}</td></tr>`;return}recentInvoices.innerHTML=(data||[]).map(x=>`<tr><td>${escapeHTML(x.invoice_no||x.invoice_number||"")}</td><td>${escapeHTML(x.invoice_date||"")}</td><td>${escapeHTML(x.customer_id||"")}</td><td>${money(x.grand_total)}</td><td>${money(x.paid_amount)}</td><td><button onclick="openSavedInvoice('${x.id}')">Open</button><button class="danger" onclick="deleteSalesInvoice('${x.id}','${escapeHTML(x.invoice_no||x.invoice_number||'Invoice')}')">Delete</button></td></tr>`).join("")||"<tr><td colspan='6'>No invoices yet</td></tr>"}
 async function deleteSalesInvoice(id,label){if(!confirm("Move invoice "+label+" to Recycle Bin? Its saved items will be kept for Restore."))return;let {error}=await db.from("sales_invoices").update({deleted_at:new Date().toISOString()}).eq("id",id);if(error){alert("Invoice move error: "+error.message);return}if(editingInvoiceId===id)newInvoice();alert("Invoice "+label+" moved to Recycle Bin.");loadRecentInvoices()}
@@ -298,12 +258,11 @@ function newPurchaseBill(){
 function addPurchaseRow(data=null){
  let tr=document.createElement("tr");tr.className="purchase-line";
  let opts=purchaseProducts.map(p=>`<option value="${p.id}">${escapeHTML(p.product_name)}</option>`).join("");
- tr.innerHTML=`<td class="purchase-sr-no"></td><td><select class="pproduct" onchange="selectPurchaseProduct(this)"><option value="">Select Product</option>${opts}</select></td><td><input class="pqty" type="number" min=".01" step=".01" value="1" oninput="calculatePurchase()"></td><td><input class="prate" type="number" min="0" step=".01" oninput="calculatePurchase()"></td><td><input class="pgst" type="number" min="0" step=".01" oninput="calculatePurchase()"></td><td class="ptaxable">0.00</td><td class="plineTotal">0.00</td><td><button class="danger" onclick="this.closest('tr').remove();renumberPurchaseRows();calculatePurchase()">X</button></td>`;
- purchaseItems.appendChild(tr);renumberPurchaseRows();
+ tr.innerHTML=`<td><select class="pproduct" onchange="selectPurchaseProduct(this)"><option value="">Select Product</option>${opts}</select></td><td><input class="pqty" type="number" min=".01" step=".01" value="1" oninput="calculatePurchase()"></td><td><input class="prate" type="number" min="0" step=".01" oninput="calculatePurchase()"></td><td><input class="pgst" type="number" min="0" step=".01" oninput="calculatePurchase()"></td><td class="ptaxable">0.00</td><td class="plineTotal">0.00</td><td><button class="danger" onclick="this.closest('tr').remove();calculatePurchase()">X</button></td>`;
+ purchaseItems.appendChild(tr);
  if(data){let s=tr.querySelector(".pproduct");if(data.product_id&&!purchaseProducts.some(p=>String(p.id)===String(data.product_id)))s.add(new Option("Saved product",data.product_id));s.value=data.product_id||"";tr.querySelector(".pqty").value=data.quantity??1;tr.querySelector(".prate").value=data.rate??0;tr.querySelector(".pgst").value=data.gst_percentage??data.gst_percent??0}
  calculatePurchase();
 }
-function renumberPurchaseRows(){document.querySelectorAll('#purchaseItems tr').forEach((tr,i)=>{const c=tr.querySelector('.purchase-sr-no');if(c)c.innerText=i+1})}
 function selectPurchaseProduct(sel){let p=purchaseProducts.find(x=>String(x.id)===sel.value),tr=sel.closest("tr");tr.querySelector(".prate").value=p?.purchase_price??0;tr.querySelector(".pgst").value=p?.gst_percentage??0;calculatePurchase()}
 function calculatePurchase(){
  let sub=0,cg=0,sg=0,ig=0;
@@ -368,10 +327,30 @@ async function viewPurchaseBill(id){
  </style></head><body>
  <div class="top"><h1>AARADHYA ENTERPRISES</h1><p>Opp. Satyam Hall, Panchasar Road, Morbi 363641</p><p>GSTIN: 24CATPR6765C1Z7 | Phone: 95108 99998</p><h2>PURCHASE BILL DETAILS</h2></div>
  <div class="meta"><div class="panel"><h3>Supplier Details</h3><p><b>Name:</b> ${safe(supplier.name)}</p><p><b>Phone:</b> ${safe(supplier.phone)}</p><p><b>GSTIN:</b> ${safe(supplier.gstin)}</p><p><b>Address:</b> ${safe(supplier.address)}</p></div><div class="panel"><h3>Bill Details</h3><p><b>Supplier Bill Number:</b> ${safe(bill.bill_no)}</p><p><b>Bill Date:</b> ${safe(bill.bill_date)}</p></div></div>
- <table class="items"><thead><tr><th>Sr. No.</th><th>Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable Value</th><th>Line Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No items found</td></tr>'}</tbody></table>
+ <table class="items"><thead><tr><th>No.</th><th>Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable Value</th><th>Line Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No items found</td></tr>'}</tbody></table>
  <div class="totals"><div><span>Subtotal</span><b>${money(bill.subtotal)}</b></div><div><span>CGST</span><b>${money(bill.cgst)}</b></div><div><span>SGST</span><b>${money(bill.sgst)}</b></div><div><span>IGST</span><b>${money(bill.igst)}</b></div><div class="grand"><span>Grand Total</span><b>${money(bill.grand_total)}</b></div></div>
  <div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div>
- </body></html>`;
+ <script>
+async function exportAllStockExcel(){
+try{
+let rows=[],offset=0;
+while(true){
+let {data,error}=await db.from("products").select("*").is("deleted_at",null).order("id").range(offset,offset+499);
+if(error)throw error;
+rows.push(...data);
+if(data.length<500)break;
+offset+=500;
+}
+let esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let cols=["product_name","brand_name","hsn_code","category","purchase_price","sales_price","gst_percentage","opening_stock","current_stock"];
+let heads=["Sr No","Product","Brand","HSN","Category","Purchase Price","Sales Price","GST %","Opening Stock","Current Stock"];
+let tr=a=>"<tr>"+a.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>";
+let html='<html><head><meta charset="utf-8"></head><body><table>'+tr(heads)+rows.map((r,i)=>tr([i+1,...cols.map(c=>r[c])])).join("")+"</table></body></html>";
+let blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="All_Product_Stock.xls";a.click();URL.revokeObjectURL(a.href);
+}catch(e){alert("Excel download failed: "+e.message);}
+}
+</script></body></html>`;
  w.document.open();w.document.write(billHtml);w.document.close();
 }
 async function deletePurchaseBill(id,label){
@@ -408,9 +387,9 @@ async function loadStockReport(){
  document.getElementById("lowStockCount").innerText=low.length;
  document.getElementById("outStockCount").innerText=out.length;
  document.getElementById("stockValue").innerText=money(totalValue);
- const row=(p,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name||"")}</td><td>${escapeHTML(p.hsn_code||"")}</td><td><b>${stock(p)}</b></td><td>${money(p.purchase_price)}</td><td>${money(stock(p)*Number(p.purchase_price||0))}</td></tr>`;
+ const row=p=>`<tr><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name||"")}</td><td>${escapeHTML(p.hsn_code||"")}</td><td><b>${stock(p)}</b></td><td>${money(p.purchase_price)}</td><td>${money(stock(p)*Number(p.purchase_price||0))}</td></tr>`;
  document.getElementById("lowStockRows").innerHTML=low.map(row).join("")||'<tr><td colspan="6">No low-stock products at this alert level</td></tr>';
- document.getElementById("allStockRows").innerHTML=list.map((p,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name||"")}</td><td>${escapeHTML(p.category||"")}</td><td>${escapeHTML(p.hsn_code||"")}</td><td><b>${stock(p)}</b></td><td>${money(p.purchase_price)}</td><td>${money(p.sales_price)}</td><td>${money(stock(p)*Number(p.purchase_price||0))}</td><td>${stock(p)<=0?"OUT OF STOCK":stock(p)<=limit?"LOW STOCK":"IN STOCK"}</td></tr>`).join("")||'<tr><td colspan="9">No products found</td></tr>';
+ document.getElementById("allStockRows").innerHTML=list.map(p=>`<tr><td>${escapeHTML(p.product_name)}</td><td>${escapeHTML(p.brand_name||"")}</td><td>${escapeHTML(p.category||"")}</td><td>${escapeHTML(p.hsn_code||"")}</td><td><b>${stock(p)}</b></td><td>${money(p.purchase_price)}</td><td>${money(p.sales_price)}</td><td>${money(stock(p)*Number(p.purchase_price||0))}</td><td>${stock(p)<=0?"OUT OF STOCK":stock(p)<=limit?"LOW STOCK":"IN STOCK"}</td></tr>`).join("")||'<tr><td colspan="9">No products found</td></tr>';
  msg.innerText=`Report updated. Alert level: ${limit} units.`;
 }
 
@@ -531,75 +510,13 @@ async function shareInvoiceWhatsApp(){
   btn.innerText="Share on WhatsApp";btn.disabled=false;
  } catch(e) { alert(e.message);var button=document.getElementById("whatsappInvoiceBtn");button.innerText="Share on WhatsApp";button.disabled=false; }
 }
-async function openSavedInvoice(id){
- invoiceMessage.innerText="Loading invoice...";
- let {data:inv,error}=await db.from("sales_invoices").select("*").eq("id",id).single();
- if(error){invoiceMessage.innerText="Invoice open error: "+error.message;return}
- let {data:items,error:itemsError}=await db.from("sales_invoice_items").select("*").eq("invoice_id",id);
- if(itemsError){invoiceMessage.innerText="Items load error: "+itemsError.message;return}
- editingInvoiceId=inv.id;invoiceItemsAlreadySaved=(items||[]).length>0;
- document.getElementById("whatsappInvoiceBtn").disabled=!(items&&items.length);
- invoiceNumber.value=inv.invoice_no||inv.invoice_number||"";
- invoiceDate.value=inv.invoice_date||"";invoiceCustomer.value=inv.customer_id||"";
- gstType.value=inv.gst_type||"INTRA";discount.value=inv.discount??0;
- paidAmount.value=inv.paid_amount??0;invoiceNotes.value=inv.notes||"";
- invoiceItems.innerHTML="";
- (items||[]).forEach(it=>addInvoiceRow(it));
- addInvoiceRow();
- saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Add Products & Save Invoice";
- invoiceMessage.innerText=(items||[]).length
-  ? "Saved products are locked. Add a new product in the blank row, then click Add Products & Save Invoice. Existing products will not be duplicated."
-  : "Existing invoice header loaded. Add product(s), then click Add Products & Save Invoice.";
- let status=document.getElementById("editStatus");status.style.display="block";
- status.innerText="Editing existing invoice "+invoiceNumber.value+" — new products will be added to this same invoice number.";
- calculateInvoice();window.scrollTo({top:0,behavior:"smooth"});
-}
-async function saveInvoice(){
- let msg=invoiceMessage,btn=saveInvoiceBtn,customer=invoiceCustomer.value;
- let rows=[...document.querySelectorAll("#invoiceItems tr")];
- let newRows=rows.filter(r=>r.dataset.savedItem!=="true");
- let tot=calculateInvoice();
- if(!customer){msg.innerText="Please select a customer";return}
- if(!rows.length||rows.some(r=>!r.querySelector(".pselect").value||Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please select a product and valid quantity in every new row";return}
- if(!newRows.length){msg.innerText="Please add at least one new product before saving.";return}
- if(tot.paid>tot.grand){msg.innerText="Paid amount cannot exceed invoice total";return}
- btn.disabled=true;
- let invoiceId=editingInvoiceId,savedNumber=invoiceNumber.value;
- if(!invoiceId){
-  msg.innerText="Saving invoice header...";
-  let header={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
-  let {data:inv,error}=await db.from("sales_invoices").insert([header]).select("id,invoice_number,invoice_no").single();
-  if(error){btn.disabled=false;msg.innerText="Invoice save error: "+error.message;return}
-  invoiceId=inv.id;editingInvoiceId=invoiceId;savedNumber=inv.invoice_no||inv.invoice_number||"Invoice saved";invoiceNumber.value=savedNumber;
-  document.getElementById("editStatus").style.display="block";
-  document.getElementById("editStatus").innerText="Invoice "+savedNumber+" header saved. You can safely retry item saving here if needed.";
- }
- let items=newRows.map(r=>{
-  let p=invoiceProducts.find(x=>String(x.id)===r.querySelector(".pselect").value);
-  let q=Number(r.querySelector(".qty").value),rate=Number(r.querySelector(".rate").value),gst=Number(r.querySelector(".gst").value),tax=q*rate,taxAmt=tax*gst/100;
-  return {invoice_id:invoiceId,product_id:p.id,description:p.product_name,hsn_code:p.hsn_code||null,quantity:q,rate,gst_percentage:gst,taxable_amount:tax,cgst:gstType.value==="INTRA"?taxAmt/2:0,sgst:gstType.value==="INTRA"?taxAmt/2:0,igst:gstType.value==="INTER"?taxAmt:0,total:tax+taxAmt};
- });
- msg.innerText="Adding "+items.length+" new product(s) to "+savedNumber+"...";
- let {error:itemError}=await db.from("sales_invoice_items").insert(items);
- if(itemError){btn.disabled=false;btn.innerText="Retry Save Items";msg.innerText="Invoice "+savedNumber+" is safe, but new products could not be saved: "+itemError.message+". Correct the issue and retry on this same invoice.";return}
- if(invoiceId){
-  let headerUpdate={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
-  let {error:updateError}=await db.from("sales_invoices").update(headerUpdate).eq("id",invoiceId);
-  if(updateError){btn.disabled=false;msg.innerText="Products were added to "+savedNumber+", but invoice totals could not be updated: "+updateError.message+". Please refresh the invoice and check totals.";return}
- }
- newRows.forEach(r=>{
-  r.dataset.savedItem="true";
-  r.querySelectorAll("select,input").forEach(el=>el.disabled=true);
-  let remove=r.querySelector("button");if(remove)remove.disabled=true;
- });
- invoiceItemsAlreadySaved=true;
- document.getElementById("whatsappInvoiceBtn").disabled=false;
- addInvoiceRow();calculateInvoice();
- btn.disabled=false;btn.innerText="Add Products & Save Invoice";
- msg.innerText="Successfully added "+items.length+" product(s) to invoice "+savedNumber+". Existing products were not duplicated. You can add more products or Print / Save PDF / Share on WhatsApp.";
- loadRecentInvoices();
-}
-
+async function openSavedInvoice(id){invoiceMessage.innerText="Loading invoice...";let {data:inv,error}=await db.from("sales_invoices").select("*").eq("id",id).single();if(error){invoiceMessage.innerText="Invoice open error: "+error.message;return}let {data:items,error:itemsError}=await db.from("sales_invoice_items").select("*").eq("invoice_id",id);if(itemsError){invoiceMessage.innerText="Items load error: "+itemsError.message;return}editingInvoiceId=inv.id;invoiceItemsAlreadySaved=(items||[]).length>0;document.getElementById("whatsappInvoiceBtn").disabled=!(items&&items.length);invoiceNumber.value=inv.invoice_no||inv.invoice_number||"";invoiceDate.value=inv.invoice_date||"";invoiceCustomer.value=inv.customer_id||"";gstType.value=inv.gst_type||"INTRA";discount.value=inv.discount??0;paidAmount.value=inv.paid_amount??0;invoiceNotes.value=inv.notes||"";invoiceItems.innerHTML="";if(items&&items.length){items.forEach(it=>addInvoiceRow(it));saveInvoiceBtn.disabled=true;saveInvoiceBtn.innerText="Items Already Saved";invoiceMessage.innerText="This invoice already has "+items.length+" saved item(s). No duplicate items will be added."}else{addInvoiceRow();saveInvoiceBtn.disabled=false;saveInvoiceBtn.innerText="Save Items to Existing Invoice";invoiceMessage.innerText="Existing invoice header loaded. Add/select the product(s), then click Save Items to Existing Invoice."}let status=document.getElementById("editStatus");status.style.display="block";status.innerText="Editing existing invoice "+invoiceNumber.value+" — saving here will NOT create another invoice header.";calculateInvoice();window.scrollTo({top:0,behavior:"smooth"})}
+async function saveInvoice(){let msg=invoiceMessage,btn=saveInvoiceBtn,customer=invoiceCustomer.value,rows=[...document.querySelectorAll("#invoiceItems tr")],tot=calculateInvoice();if(!customer){msg.innerText="Please select a customer";return}if(!rows.length||rows.some(r=>!r.querySelector(".pselect").value||Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please select product and valid quantity in every row";return}if(tot.paid>tot.grand){msg.innerText="Paid amount cannot exceed invoice total";return}if(invoiceItemsAlreadySaved){msg.innerText="Items are already saved for this invoice. Do not save again.";return}btn.disabled=true;
+let invoiceId=editingInvoiceId,savedNumber=invoiceNumber.value;
+if(!invoiceId){msg.innerText="Saving invoice header...";let header={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};let {data:inv,error}=await db.from("sales_invoices").insert([header]).select("id,invoice_number,invoice_no").single();if(error){btn.disabled=false;msg.innerText="Invoice save error: "+error.message;return}invoiceId=inv.id;editingInvoiceId=invoiceId;savedNumber=inv.invoice_no||inv.invoice_number||"Invoice saved";invoiceNumber.value=savedNumber;document.getElementById("editStatus").style.display="block";document.getElementById("editStatus").innerText="Invoice "+savedNumber+" header saved. If item save fails, retry on this same screen; do not create a new invoice."}
+else{msg.innerText="Checking existing items before saving...";let {data:existing,error:checkError}=await db.from("sales_invoice_items").select("id").eq("invoice_id",invoiceId).limit(1);if(checkError){btn.disabled=false;msg.innerText="Could not verify existing items: "+checkError.message+". No item save attempted.";return}if(existing&&existing.length){invoiceItemsAlreadySaved=true;btn.disabled=true;msg.innerText="Items already exist for "+savedNumber+". Saving stopped to prevent duplicates.";return}}
+let items=rows.map(r=>{let p=invoiceProducts.find(x=>String(x.id)===r.querySelector(".pselect").value),q=Number(r.querySelector(".qty").value),rate=Number(r.querySelector(".rate").value),gst=Number(r.querySelector(".gst").value),tax=q*rate,taxAmt=tax*gst/100;return {invoice_id:invoiceId,product_id:p.id,description:p.product_name,hsn_code:p.hsn_code||null,quantity:q,rate,gst_percentage:gst,taxable_amount:tax,cgst:gstType.value==="INTRA"?taxAmt/2:0,sgst:gstType.value==="INTRA"?taxAmt/2:0,igst:gstType.value==="INTER"?taxAmt:0,total:tax+taxAmt}});
+msg.innerText="Saving items to "+savedNumber+"...";let {error:ie}=await db.from("sales_invoice_items").insert(items);btn.disabled=false;if(ie){msg.innerText="Invoice "+savedNumber+" header is saved, but items failed: "+ie.message+". Do NOT click New Invoice. Fix the error and retry Save Items on this same invoice.";saveInvoiceBtn.innerText="Retry Save Items";return}invoiceItemsAlreadySaved=true;btn.disabled=true;btn.innerText="Items Saved";document.getElementById("whatsappInvoiceBtn").disabled=false;msg.innerText="Invoice "+savedNumber+" and "+items.length+" item(s) saved successfully. You can Print / Save PDF or Share on WhatsApp.";loadRecentInvoices()}
 
 /* REMEMBER LAST OPEN PAGE IN THIS BROWSER TAB */
 const AE_PAGE_KEY="ae_billing_last_open_page";
@@ -627,22 +544,26 @@ const aePageObserver=new MutationObserver(()=>{
 });
 aePageObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["style"]});
 
-
-function generateUPIQRCode(){
- const qr=document.getElementById("upiQrCode");
- if(!qr||typeof QRCode==="undefined")return;
- qr.innerHTML="";
- const upi="upi://pay?pa="+encodeURIComponent("digvijaysinhrathod55@ybl")+"&pn="+encodeURIComponent("Aaradhya Enterprises")+"&cu=INR";
- new QRCode(qr,{text:upi,width:112,height:112,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-}
-generateUPIQRCode();
-
-function printSalesInvoice(){
- generateUPIQRCode();
- document.body.classList.add('invoice-printing');
- window.addEventListener('afterprint',()=>document.body.classList.remove('invoice-printing'),{once:true});
- window.print();
-}
 </script>
-</body>
+<script>
+async function exportAllStockExcel(){
+try{
+let rows=[],offset=0;
+while(true){
+let {data,error}=await db.from("products").select("*").is("deleted_at",null).order("id").range(offset,offset+499);
+if(error)throw error;
+rows.push(...data);
+if(data.length<500)break;
+offset+=500;
+}
+let esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let cols=["product_name","brand_name","hsn_code","category","purchase_price","sales_price","gst_percentage","opening_stock","current_stock"];
+let heads=["Sr No","Product","Brand","HSN","Category","Purchase Price","Sales Price","GST %","Opening Stock","Current Stock"];
+let tr=a=>"<tr>"+a.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>";
+let html='<html><head><meta charset="utf-8"></head><body><table>'+tr(heads)+rows.map((r,i)=>tr([i+1,...cols.map(c=>r[c])])).join("")+"</table></body></html>";
+let blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="All_Product_Stock.xls";a.click();URL.revokeObjectURL(a.href);
+}catch(e){alert("Excel download failed: "+e.message);}
+}
+</script></body>
 </html>
