@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}header{background:#172b4d;color:white;padding:18px 22px}header h2{margin:0}.container{max-width:1150px;margin:25px auto;padding:15px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:18px}input,select,textarea{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font:inherit}button{background:#1769e0;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}button:disabled{opacity:.6;cursor:not-allowed}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.item{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 10px #0001;font-weight:bold;cursor:pointer}.small{color:#65738b;font-size:14px}#dashboard,#resetPage,#productPage,#partyPage,#invoicePage,#purchasePage,#expensePage,#recyclePage,#reportsPage,#stockPage,#outstandingPage{display:none}#login{max-width:420px;margin:65px auto}.logout{float:right;background:#e34b4b}.link{background:none;color:#1769e0;padding:8px 0;text-decoration:underline}.secondary{background:#65738b}.danger{background:#dc3545}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:700px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{background:#f0f3f8}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}label{font-size:14px;font-weight:bold}.active-tab{background:#172b4d}.invoice-line input,.purchase-line input{min-width:75px}.totalbox{max-width:420px;margin-left:auto}.totalbox div{display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid #eee}.muted{color:#65738b}.status{padding:10px;background:#eef5ff;border-radius:7px;margin:10px 0}.purchase-line select{min-width:160px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}header{background:#172b4d;color:white;padding:18px 22px}header h2{margin:0}.container{max-width:1150px;margin:25px auto;padding:15px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001;margin-bottom:18px}input,select,textarea{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font:inherit}button{background:#1769e0;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}button:disabled{opacity:.6;cursor:not-allowed}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}.item{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 10px #0001;font-weight:bold;cursor:pointer}.small{color:#65738b;font-size:14px}#dashboard,#resetPage,#productPage,#partyPage,#invoicePage,#purchasePage,#expensePage,#recyclePage,#reportsPage,#stockPage,#outstandingPage,#backupPage{display:none}#login{max-width:420px;margin:65px auto}.logout{float:right;background:#e34b4b}.link{background:none;color:#1769e0;padding:8px 0;text-decoration:underline}.secondary{background:#65738b}.danger{background:#dc3545}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:700px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{background:#f0f3f8}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}label{font-size:14px;font-weight:bold}.active-tab{background:#172b4d}.invoice-line input,.purchase-line input{min-width:75px}.totalbox{max-width:420px;margin-left:auto}.totalbox div{display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid #eee}.muted{color:#65738b}.status{padding:10px;background:#eef5ff;border-radius:7px;margin:10px 0}.purchase-line select{min-width:160px}
 @media(max-width:600px){.card{padding:14px}.container{padding:8px}header{padding:14px}}
 @media print{header,.no-print,#invoicePage .card:first-child,#reportsPage>.card:first-child,#stockPage>.card:first-child,#outstandingPage>.card:first-child{display:none!important}#reportsPage{display:block!important}#gstReportPrint{display:block!important}body{background:white}.container{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}#invoicePrint{display:block!important}}
 </style>
@@ -151,7 +151,7 @@ function hideAllPages(){["login","dashboard","resetPage","productPage","partyPag
 function showLogin(){hideAllPages();document.getElementById("login").style.display="block"}
 function showDashboard(){hideAllPages();document.getElementById("dashboard").style.display="block";runAutomaticBackup()}
 function backToDashboard(){showDashboard()}
-async function login(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,msg=document.getElementById("message");if(!email||!password){msg.innerText="Enter email and password";return}msg.innerText="Please wait...";let {error}=await db.auth.signInWithPassword({email,password});if(error){msg.innerText=error.message;return}showDashboard()}
+async function login(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,msg=document.getElementById("message");if(!email||!password){msg.innerText="Enter email and password";return}msg.innerText="Please wait...";try{let {error}=await db.auth.signInWithPassword({email,password});if(error){msg.innerText=error.message;return}sessionStorage.removeItem(AE_PAGE_KEY);showDashboard()}catch(e){msg.innerText="Login failed: "+(e?.message||"Please check your internet connection and try again.")}}
 async function forgotPassword(){let email=document.getElementById("email").value.trim(),msg=document.getElementById("message");if(!email){msg.innerText="First enter your email address";return}msg.innerText="Sending reset email...";let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});msg.innerText=error?error.message:"Password reset email sent. Check your inbox."}
 async function updatePassword(){let p=document.getElementById("newPassword").value,c=document.getElementById("confirmPassword").value,m=document.getElementById("resetMessage");if(p.length<8){m.innerText="Password must be at least 8 characters";return}if(p!==c){m.innerText="Passwords do not match";return}let {error}=await db.auth.updateUser({password:p});m.innerText=error?error.message:"Password updated successfully!";if(!error)setTimeout(showDashboard,1500)}
 async function logout(){await db.auth.signOut();showLogin()}
@@ -329,28 +329,7 @@ async function viewPurchaseBill(id){
  <div class="meta"><div class="panel"><h3>Supplier Details</h3><p><b>Name:</b> ${safe(supplier.name)}</p><p><b>Phone:</b> ${safe(supplier.phone)}</p><p><b>GSTIN:</b> ${safe(supplier.gstin)}</p><p><b>Address:</b> ${safe(supplier.address)}</p></div><div class="panel"><h3>Bill Details</h3><p><b>Supplier Bill Number:</b> ${safe(bill.bill_no)}</p><p><b>Bill Date:</b> ${safe(bill.bill_date)}</p></div></div>
  <table class="items"><thead><tr><th>No.</th><th>Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable Value</th><th>Line Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No items found</td></tr>'}</tbody></table>
  <div class="totals"><div><span>Subtotal</span><b>${money(bill.subtotal)}</b></div><div><span>CGST</span><b>${money(bill.cgst)}</b></div><div><span>SGST</span><b>${money(bill.sgst)}</b></div><div><span>IGST</span><b>${money(bill.igst)}</b></div><div class="grand"><span>Grand Total</span><b>${money(bill.grand_total)}</b></div></div>
- <div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div>
- <script>
-async function exportAllStockExcel(){
-try{
-let rows=[],offset=0;
-while(true){
-let {data,error}=await db.from("products").select("*").is("deleted_at",null).order("id").range(offset,offset+499);
-if(error)throw error;
-rows.push(...data);
-if(data.length<500)break;
-offset+=500;
-}
-let esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-let cols=["product_name","brand_name","hsn_code","category","purchase_price","sales_price","gst_percentage","opening_stock","current_stock"];
-let heads=["Sr No","Product","Brand","HSN","Category","Purchase Price","Sales Price","GST %","Opening Stock","Current Stock"];
-let tr=a=>"<tr>"+a.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>";
-let html='<html><head><meta charset="utf-8"></head><body><table>'+tr(heads)+rows.map((r,i)=>tr([i+1,...cols.map(c=>r[c])])).join("")+"</table></body></html>";
-let blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="All_Product_Stock.xls";a.click();URL.revokeObjectURL(a.href);
-}catch(e){alert("Excel download failed: "+e.message);}
-}
-</script></body></html>`;
+ <div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div></body></html>`;
  w.document.open();w.document.write(billHtml);w.document.close();
 }
 async function deletePurchaseBill(id,label){
