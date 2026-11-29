@@ -350,7 +350,25 @@ async function viewPurchaseBill(id){
  <div class="meta"><div class="panel"><h3>Supplier Details</h3><p><b>Name:</b> ${safe(supplier.name)}</p><p><b>Phone:</b> ${safe(supplier.phone)}</p><p><b>GSTIN:</b> ${safe(supplier.gstin)}</p><p><b>Address:</b> ${safe(supplier.address)}</p></div><div class="panel"><h3>Bill Details</h3><p><b>Supplier Bill Number:</b> ${safe(bill.bill_no)}</p><p><b>Bill Date:</b> ${safe(bill.bill_date)}</p></div></div>
  <table class="items"><thead><tr><th>No.</th><th>Product</th><th>HSN</th><th>Qty</th><th>Rate</th><th>GST %</th><th>Taxable Value</th><th>Line Total</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No items found</td></tr>'}</tbody></table>
  <div class="totals"><div><span>Subtotal</span><b>${money(bill.subtotal)}</b></div><div><span>CGST</span><b>${money(bill.cgst)}</b></div><div><span>SGST</span><b>${money(bill.sgst)}</b></div><div><span>IGST</span><b>${money(bill.igst)}</b></div><div class="grand"><span>Grand Total</span><b>${money(bill.grand_total)}</b></div></div>
- <div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div></body></html>`;
+ <div class="actions"><button onclick="window.print()">Print / Save PDF</button><button onclick="window.close()">Close</button></div><script>
+(function(){
+const original=window.addInvoiceRow;
+window.addInvoiceRow=function(data){
+original(data);
+let row=document.querySelector('#invoiceItems tr:last-child');
+if(!row)return;
+let sel=row.querySelector('.pselect');if(!sel)return;
+let input=document.createElement('input'),list=document.createElement('datalist');
+list.id='products_'+Math.random().toString(36).slice(2);
+input.setAttribute('list',list.id);input.placeholder='Search product name...';
+[...sel.options].forEach(o=>{if(o.value){let opt=document.createElement('option');opt.value=o.text;opt.dataset.id=o.value;list.appendChild(opt)}});
+input.value=sel.selectedOptions[0]?.text||'';
+if(!sel.value)input.value='';
+sel.style.display='none';sel.parentNode.prepend(input,list);
+input.addEventListener('change',()=>{let opt=[...list.options].find(o=>o.value===input.value);if(opt){sel.value=opt.dataset.id;selectInvoiceProduct(sel)}else{sel.value='';input.value='';}});
+};
+})();
+</script></body></html>`;
  w.document.open();w.document.write(billHtml);w.document.close();
 }
 async function deletePurchaseBill(id,label){
