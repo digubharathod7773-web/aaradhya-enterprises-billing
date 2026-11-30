@@ -24,7 +24,33 @@
 }
 
 @media print{#invoiceCustomerDetails{display:block!important;color:#000!important}#invoicePrint select{max-width:100%}}
-@media print{#invoiceCustomer{width:100%!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;font-size:12px!important}#invoiceCustomerDetails{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}}@media print{#invoicePrint table{border-collapse:collapse!important;width:100%!important}#invoicePrint table th,#invoicePrint table td{border:1.5px solid #000!important;padding:5px!important}#invoicePrint table thead{display:table-header-group}#invoicePrint table tr{break-inside:avoid}#invoicePrint .invoice-sr{width:26px;text-align:center}}@media screen{#invoiceItems .invoice-product-print-name{display:none!important}#invoiceItems .invoice-product-search-wrap{display:flex!important}}#invoiceItems td,#invoicePage table th,#invoicePage table td{border:2px solid #000!important}#invoicePrint table th,#invoicePrint table td{border:2px solid #000!important}</style>
+@media print{#invoiceCustomer{width:100%!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;font-size:12px!important}#invoiceCustomerDetails{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}}@media print{#invoicePrint table{border-collapse:collapse!important;width:100%!important}#invoicePrint table th,#invoicePrint table td{border:1.5px solid #000!important;padding:5px!important}#invoicePrint table thead{display:table-header-group}#invoicePrint table tr{break-inside:avoid}#invoicePrint .invoice-sr{width:26px;text-align:center}}@media screen{#invoiceItems .invoice-product-print-name{display:none!important}#invoiceItems .invoice-product-search-wrap{display:flex!important}}#invoiceItems td,#invoicePage table th,#invoicePage table td{border:2px solid #000!important}#invoicePrint table th,#invoicePrint table td{border:2px solid #000!important}
+/* Sales invoice column sizing: compact numeric fields, wider product name */
+#invoicePage .table-wrap table{table-layout:fixed!important;min-width:850px}
+#invoicePage .table-wrap th:nth-child(1),#invoicePage .table-wrap td:nth-child(1){width:5%;text-align:center}
+#invoicePage .table-wrap th:nth-child(2),#invoicePage .table-wrap td:nth-child(2){width:31%}
+#invoicePage .table-wrap th:nth-child(3),#invoicePage .table-wrap td:nth-child(3){width:10%;text-align:center}
+#invoicePage .table-wrap th:nth-child(4),#invoicePage .table-wrap td:nth-child(4){width:7%;text-align:center}
+#invoicePage .table-wrap th:nth-child(5),#invoicePage .table-wrap td:nth-child(5){width:10%;text-align:right}
+#invoicePage .table-wrap th:nth-child(6),#invoicePage .table-wrap td:nth-child(6){width:8%;text-align:center}
+#invoicePage .table-wrap th:nth-child(7),#invoicePage .table-wrap td:nth-child(7){width:12%;text-align:right}
+#invoicePage .table-wrap th:nth-child(8),#invoicePage .table-wrap td:nth-child(8){width:12%;text-align:right}
+#invoicePage .table-wrap th:nth-child(9),#invoicePage .table-wrap td:nth-child(9){width:5%;text-align:center}
+#invoiceItems input:not(.invoice-product-search){text-align:center;min-width:0;padding:7px 3px}
+#invoiceItems .invoice-product-search-wrap{min-width:0!important;width:100%!important}
+#invoiceItems .invoice-product-search{min-width:0!important;width:100%!important}
+@media print{
+ #invoicePrint table{table-layout:fixed!important;min-width:0!important}
+ #invoicePrint th:nth-child(1),#invoicePrint td:nth-child(1){width:5%!important;text-align:center}
+ #invoicePrint th:nth-child(2),#invoicePrint td:nth-child(2){width:34%!important}
+ #invoicePrint th:nth-child(3),#invoicePrint td:nth-child(3){width:10%!important;text-align:center}
+ #invoicePrint th:nth-child(4),#invoicePrint td:nth-child(4){width:7%!important;text-align:center}
+ #invoicePrint th:nth-child(5),#invoicePrint td:nth-child(5){width:10%!important;text-align:right}
+ #invoicePrint th:nth-child(6),#invoicePrint td:nth-child(6){width:8%!important;text-align:center}
+ #invoicePrint th:nth-child(7),#invoicePrint td:nth-child(7){width:13%!important;text-align:right}
+ #invoicePrint th:nth-child(8),#invoicePrint td:nth-child(8){width:13%!important;text-align:right}
+ #invoicePrint .invoice-line td:first-child{width:5%!important}
+}</style>
 </head>
 <body>
 <header><h2>AARADHYA ENTERPRISES</h2><p>GST Billing & Inventory Management</p></header>
