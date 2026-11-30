@@ -528,7 +528,7 @@ async function permanentlyDeleteRecycle(i){
  }
  let {error}=await db.from(x.config.table).delete().eq(x.config.id,id);if(error){alert("Permanent delete error: "+error.message);return}alert("Permanently deleted.");loadRecycleBin();if(x.config.table==="purchase_bills")loadProducts();
 }
-async async function shareInvoiceWhatsApp(){
+async function shareInvoiceWhatsApp(){
  const btn=document.getElementById("whatsappInvoiceBtn");
  const original=btn.innerText;
  try{
