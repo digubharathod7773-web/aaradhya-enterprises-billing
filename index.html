@@ -515,11 +515,14 @@ async function loadRecycleBin(){
 }
 async function restoreRecycle(i){
  let x=(window.recycleRows||[])[i];if(!x)return;let id=x.row[x.config.id];
- let {error}=await db.from(x.config.table).update({deleted_at:null}).eq(x.config.id,id);
- if(error){alert("Restore error: "+error.message);return}
  if(x.config.table==="purchase_bills"){
   let {error:stockError}=await db.rpc("apply_purchase_stock",{p_bill_id:id});
-  if(stockError){await db.from(x.config.table).update({deleted_at:x.row.deleted_at}).eq(x.config.id,id);alert("Purchase restore stock error: "+stockError.message);return}
+  if(stockError){alert("Purchase restore stock error: "+stockError.message);return}
+ }
+ let {error}=await db.from(x.config.table).update({deleted_at:null}).eq(x.config.id,id);
+ if(error){
+  if(x.config.table==="purchase_bills")await db.rpc("reverse_purchase_stock",{p_bill_id:id});
+  alert("Restore error: "+error.message);return;
  }
  if(x.config.table==="sales_invoices"){
   let {error:stockError}=await db.rpc("sync_sales_invoice_stock",{p_invoice_id:id});
