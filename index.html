@@ -52,7 +52,11 @@
  #invoicePrint th:nth-child(8),#invoicePrint td:nth-child(8){width:13%!important;text-align:right}
  #invoicePrint .invoice-line td:first-child{width:5%!important}
 }</style>
-</head>
+<style>
+#invoicePrint .totalbox{border:2px solid #000!important;border-collapse:collapse!important}
+#invoicePrint .totalbox>div{border:2px solid #000!important;box-sizing:border-box!important}
+@media print{#invoicePrint .totalbox,#invoicePrint .totalbox>div{border:2px solid #000!important;color:#000!important}}
+</style></head>
 <body>
 <header><h2>AARADHYA ENTERPRISES</h2><p>GST Billing & Inventory Management</p></header>
 <div class="container">
