@@ -296,7 +296,14 @@ function addInvoiceRow(data=null){let tr=document.createElement("tr");tr.classNa
 function selectInvoiceProduct(sel){let p=invoiceProducts.find(x=>String(x.id)===sel.value),tr=sel.closest("tr");tr.querySelector(".hsn").value=p?.hsn_code||"";tr.querySelector(".rate").value=p?.sales_price??0;tr.querySelector(".gst").value=p?.gst_percentage??0;calculateInvoice()}
 function calculateInvoice(){let sub=0,cg=0,sg=0,ig=0;document.querySelectorAll("#invoiceItems tr").forEach((tr,i)=>{tr.querySelector(".invoice-sr").innerText=i+1;let qty=Number(tr.querySelector(".qty").value||0),rate=Number(tr.querySelector(".rate").value||0),gst=Number(tr.querySelector(".gst").value||0),tax=qty*rate,taxAmt=tax*gst/100,total=tax+taxAmt;sub+=tax;if(gstType.value==="INTRA"){cg+=taxAmt/2;sg+=taxAmt/2}else ig+=taxAmt;tr.querySelector(".taxable").innerText=tax.toFixed(2);tr.querySelector(".lineTotal").innerText=total.toFixed(2)});let dis=Math.max(0,Number(discount.value||0)),grand=Math.max(0,sub+cg+sg+ig-dis),paid=Math.max(0,Number(paidAmount.value||0));subTotal.innerText=money(sub);cgstTotal.innerText=money(cg);sgstTotal.innerText=money(sg);igstTotal.innerText=money(ig);grandTotal.innerText=money(grand);balanceAmount.innerText=money(Math.max(0,grand-paid));discountPrint.innerText=money(dis);return {sub,cg,sg,ig,dis,grand,paid}}
 async function loadRecentInvoices(){recentInvoices.innerHTML="<tr><td colspan='6'>Loading...</td></tr>";let {data,error}=await db.from("sales_invoices").select("id,invoice_number,invoice_no,invoice_date,customer_id,grand_total,paid_amount").is("deleted_at",null).order("created_at",{ascending:false}).limit(30);if(error){recentInvoices.innerHTML=`<tr><td colspan='6'>${escapeHTML(error.message)}</td></tr>`;return}let p=await db.from("parties").select("id,name");let names=Object.fromEntries((p.data||[]).map(v=>[v.id,v.name]));recentInvoices.innerHTML=(data||[]).map(x=>`<tr><td>${escapeHTML(x.invoice_no||x.invoice_number||"")}</td><td>${escapeHTML(x.invoice_date||"")}</td><td>${escapeHTML(names[x.customer_id]||"Unknown Customer")}</td><td>${money(x.grand_total)}</td><td>${money(x.paid_amount)}</td><td><button onclick="openSavedInvoice('${x.id}')">Open</button><button class="danger" onclick="deleteSalesInvoice('${x.id}','${escapeHTML(x.invoice_no||x.invoice_number||'Invoice')}')">Delete</button></td></tr>`).join("")||"<tr><td colspan='6'>No invoices yet</td></tr>"}
-async function deleteSalesInvoice(id,label){if(!confirm("Move invoice "+label+" to Recycle Bin? Its saved items will be kept for Restore."))return;let {error}=await db.from("sales_invoices").update({deleted_at:new Date().toISOString()}).eq("id",id);if(error){alert("Invoice move error: "+error.message);return}if(editingInvoiceId===id)newInvoice();alert("Invoice "+label+" moved to Recycle Bin.");loadRecentInvoices()}
+async function deleteSalesInvoice(id,label){
+ if(!confirm("Move invoice "+label+" to Recycle Bin? Stock will be added back and the bill can be restored."))return;
+ let {error}=await db.from("sales_invoices").update({deleted_at:new Date().toISOString()}).eq("id",id);
+ if(error){alert("Invoice move error: "+error.message);return}
+ let {error:stockError}=await db.rpc("sync_sales_invoice_stock",{p_invoice_id:id});
+ if(stockError){await db.from("sales_invoices").update({deleted_at:null}).eq("id",id);alert("Invoice was not moved because stock could not be adjusted: "+stockError.message);return}
+ if(editingInvoiceId===id)newInvoice();alert("Invoice "+label+" moved to Recycle Bin. Stock added back.");loadRecentInvoices();loadProducts();
+}
 
 /* PURCHASE ENTRY */
 async function openPurchasePage(){hideAllPages();purchasePage.style.display="block";purchaseFormMessage.innerText="";await loadPurchaseDropdowns();newPurchaseBill();loadPurchaseBills()}
@@ -508,16 +515,17 @@ async function loadRecycleBin(){
 }
 async function restoreRecycle(i){
  let x=(window.recycleRows||[])[i];if(!x)return;let id=x.row[x.config.id];
+ let {error}=await db.from(x.config.table).update({deleted_at:null}).eq(x.config.id,id);
+ if(error){alert("Restore error: "+error.message);return}
  if(x.config.table==="purchase_bills"){
   let {error:stockError}=await db.rpc("apply_purchase_stock",{p_bill_id:id});
-  if(stockError){alert("Purchase restore stock error: "+stockError.message);return}
+  if(stockError){await db.from(x.config.table).update({deleted_at:x.row.deleted_at}).eq(x.config.id,id);alert("Purchase restore stock error: "+stockError.message);return}
  }
- let {error}=await db.from(x.config.table).update({deleted_at:null}).eq(x.config.id,id);
- if(error){
-  if(x.config.table==="purchase_bills")await db.rpc("reverse_purchase_stock",{p_bill_id:id});
-  alert("Restore error: "+error.message);return;
+ if(x.config.table==="sales_invoices"){
+  let {error:stockError}=await db.rpc("sync_sales_invoice_stock",{p_invoice_id:id});
+  if(stockError){await db.from(x.config.table).update({deleted_at:x.row.deleted_at}).eq(x.config.id,id);alert("Sales invoice restore stock error: "+stockError.message);return}
  }
- alert(x.config.type+" restored successfully."+(x.config.table==="purchase_bills"?" Stock increased again.":""));loadRecycleBin();if(x.config.table==="purchase_bills")loadProducts();
+ alert(x.config.type+" restored successfully."+(x.config.table==="purchase_bills"?" Stock increased again.":x.config.table==="sales_invoices"?" Stock reduced again.":""));loadRecycleBin();if(x.config.table==="purchase_bills"||x.config.table==="sales_invoices")loadProducts();
 }
 async function permanentlyDeleteRecycle(i){
  let x=(window.recycleRows||[])[i];if(!x)return;let label=x.config.label(x.row);if(!confirm("Permanently delete "+x.config.type+" "+label+"? This cannot be restored."))return;let id=x.row[x.config.id];
@@ -604,6 +612,8 @@ async function saveInvoice(){
   let headerUpdate={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
   const {error:he}=await db.from("sales_invoices").update(headerUpdate).eq("id",invoiceId);
   if(he)throw new Error("Products saved/updated, but invoice totals could not be updated: "+he.message);
+  const {error:stockSyncError}=await db.rpc("sync_sales_invoice_stock",{p_invoice_id:invoiceId});
+  if(stockSyncError)throw new Error("Invoice saved, but stock could not be updated. Please run the Supabase stock setup SQL and retry: "+stockSyncError.message);
   btn.disabled=false;btn.innerText="Save Changes";invoiceItemsAlreadySaved=true;document.getElementById("whatsappInvoiceBtn").disabled=false;
   msg.innerText="Invoice "+savedNumber+" updated successfully. Existing quantities and new products are saved.";
   loadRecentInvoices();
