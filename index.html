@@ -289,7 +289,30 @@ async function saveParty(){let name=party_name.value.trim();if(!name){partyMessa
 async function loadParties(){partyTable.innerHTML="<tr><td colspan='6'>Loading...</td></tr>";let {data,error}=await db.from("parties").select("*").is("deleted_at",null).eq("party_type",currentPartyType).order("created_at",{ascending:false});if(error){partyListMessage.innerText=error.message;return}parties=data||[];displayParties(parties)}
 function displayParties(a){partyTable.innerHTML=a.length?a.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.phone)}</td><td>${escapeHTML(p.gstin)}</td><td>${escapeHTML(p.address)}</td><td>${money(p.opening_balance)}</td><td><button onclick="editParty('${p.id}')">Edit</button><button class="danger" onclick="deleteParty('${p.id}')">Delete</button></td></tr>`).join(""):"<tr><td colspan='6'>No records found</td></tr>"}
 function filterParties(){let t=partySearch.value.toLowerCase();displayParties(parties.filter(p=>[p.name,p.phone,p.gstin].some(v=>String(v||"").toLowerCase().includes(t))))}
-function editParty(id){let p=parties.find(x=>String(x.id)===String(id));if(!p)return;editingPartyId=p.id;party_name.value=p.name||"";party_phone.value=p.phone||"";party_gstin.value=p.gstin||"";party_address.value=p.address||"";party_balance.value=p.opening_balance??0;partyFormTitle.innerText="Edit "+currentPartyType;savePartyBtn.innerText="Update"}
+async function editParty(id){
+ try{
+  let p=(parties||[]).find(x=>String(x.id)===String(id));
+  if(!p){
+   const {data,error}=await db.from("parties").select("*").eq("id",id).single();
+   if(error)throw error;
+   p=data;
+  }
+  if(!p)throw new Error("Customer record not found. Please refresh the list.");
+  editingPartyId=p.id;
+  document.getElementById("party_name").value=p.name||"";
+  document.getElementById("party_phone").value=p.phone||"";
+  document.getElementById("party_gstin").value=p.gstin||"";
+  document.getElementById("party_address").value=p.address||"";
+  document.getElementById("party_balance").value=p.opening_balance??0;
+  document.getElementById("partyFormTitle").innerText="Edit "+(currentPartyType==="CUSTOMER"?"Customer":"Supplier");
+  document.getElementById("savePartyBtn").innerText="Update "+(currentPartyType==="CUSTOMER"?"Customer":"Supplier");
+  document.getElementById("partyMessage").innerText="Record loaded. Make changes and click Update.";
+  document.getElementById("partyPage").scrollIntoView({behavior:"smooth",block:"start"});
+  window.scrollTo({top:0,behavior:"smooth"});
+ }catch(e){
+  document.getElementById("partyListMessage").innerText="Edit error: "+(e.message||String(e));
+ }
+}
 async function deleteParty(id){if(!confirm("Move this record to Recycle Bin?"))return;let {error}=await db.from("parties").update({deleted_at:new Date().toISOString()}).eq("id",id);if(error){alert(error.message);return}loadParties()}
 async function openInvoice(){hideAllPages();invoicePage.style.display="block";await loadInvoiceDropdowns();newInvoice();await loadRecentInvoices()}
 async function loadInvoiceDropdowns(){let c=invoiceCustomer;c.innerHTML='<option value="">Select Customer</option>';invoiceCustomerPhones={};let {data:cs,error:ce}=await db.from("parties").select("id,name,phone,gstin,address").is("deleted_at",null).in("party_type",["CUSTOMER","BOTH"]).order("name");if(ce)invoiceMessage.innerText="Customer load error: "+ce.message;(cs||[]).forEach(x=>{c.add(new Option(x.name,x.id));invoiceCustomerPhones[x.id]={name:x.name,phone:x.phone||"",gstin:x.gstin||"",address:x.address||""}});let {data:ps,error:pe}=await db.from("products").select("id,product_name,hsn_code,sales_price,gst_percentage").is("deleted_at",null).order("product_name");if(pe){invoiceMessage.innerText="Product load error: "+pe.message;return}invoiceProducts=ps||[];if(!invoiceProducts.length)invoiceMessage.innerText="Please add products first in Products & Stock."}
