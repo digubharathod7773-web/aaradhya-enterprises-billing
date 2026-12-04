@@ -646,7 +646,17 @@ async function saveInvoice(){
     latest.slice(-pending.length).forEach((it,j)=>{if(pending[j])pending[j].dataset.savedItemId=String(it.id)});
    }
   }
-  let headerUpdate={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:tot.sub,cgst:tot.cg,sgst:tot.sg,igst:tot.ig,discount:tot.dis,grand_total:tot.grand,paid_amount:tot.paid,notes:invoiceNotes.value.trim()||null};
+  const {data:persistedItems,error:persistedError}=await db.from("sales_invoice_items").select("quantity,rate,gst_percentage,gst_percent").eq("invoice_id",invoiceId);
+  if(persistedError)throw new Error("Could not verify saved product amounts: "+persistedError.message);
+  if(!persistedItems||!persistedItems.length)throw new Error("No saved invoice products were found; invoice totals were not changed.");
+  let savedSub=0,savedCg=0,savedSg=0,savedIg=0;
+  persistedItems.forEach(it=>{const taxable=Number(it.quantity||0)*Number(it.rate||0);const pct=Number(it.gst_percentage??it.gst_percent??0);const tax=taxable*pct/100;savedSub+=taxable;if(gstType.value==="INTRA"){savedCg+=tax/2;savedSg+=tax/2}else savedIg+=tax});
+  const round2=n=>Math.round((n+Number.EPSILON)*100)/100;
+  savedSub=round2(savedSub);savedCg=round2(savedCg);savedSg=round2(savedSg);savedIg=round2(savedIg);
+  const savedDiscount=Math.max(0,Number(discount.value||0)),savedPaid=Math.max(0,Number(paidAmount.value||0));
+  const savedGrand=round2(Math.max(0,savedSub+savedCg+savedSg+savedIg-savedDiscount));
+  if(savedPaid>savedGrand)throw new Error("Paid amount cannot exceed the recalculated invoice total.");
+  let headerUpdate={invoice_date:invoiceDate.value,customer_id:customer,gst_type:gstType.value,sub_total:savedSub,cgst:savedCg,sgst:savedSg,igst:savedIg,discount:savedDiscount,grand_total:savedGrand,paid_amount:savedPaid,notes:invoiceNotes.value.trim()||null};
   const {error:he}=await db.from("sales_invoices").update(headerUpdate).eq("id",invoiceId);
   if(he)throw new Error("Products saved/updated, but invoice totals could not be updated: "+he.message);
   const {error:stockSyncError}=await db.rpc("sync_sales_invoice_stock",{p_invoice_id:invoiceId});
