@@ -66,7 +66,7 @@
 <div class="card"><button class="logout" onclick="logout()">Logout</button><h2>Dashboard</h2><p>Welcome to Aaradhya Enterprises</p></div>
 <div class="card"><h3>Company Details</h3><b>Aaradhya Enterprises</b><p>GSTIN: 24CATPR6765C1Z7</p><p>Opp. Satyam Hall, Panchasar Road, Morbi 363641</p><p>Contact: 95108 99998</p></div>
 <h3>Business Modules</h3><div class="menu">
-<div class="item">📊 Dashboard</div><div class="item" onclick="openInvoice()">🧾 Sales Entry / GST Invoice</div><div class="item" onclick="openPurchasePage()">🛒 Purchase Entries</div><div class="item" onclick="openProducts()">📦 Products & Stock</div><div class="item" onclick="openParties('CUSTOMER')">👥 Customers</div><div class="item" onclick="openParties('SUPPLIER')">🏭 Suppliers</div><div class="item" onclick="openExpensePage()">💸 Expenses</div><div class="item" onclick="openRecycleBin()">♻️ Recycle Bin</div><div class="item" onclick="openReports()">📈 GST Reports</div><div class="item" onclick="openStockReport()">📦 Stock Report & Low Stock Alert</div><div class="item" onclick="openOutstandingReport()">📒 Customer Outstanding Report</div><div class="item" onclick="openCustomerPayments()">💰 Customer Payment / Receipt</div><div class="item" onclick="openBackupPage()">🗄️ Backup & Export</div></div>
+<div class="item">📊 Dashboard</div><div class="item" onclick="openInvoice()">🧾 Sales Entry / GST Invoice</div><div class="item" onclick="openPurchasePage()">🛒 Purchase Entries</div><div class="item" onclick="openProducts()">📦 Products & Stock</div><div class="item" onclick="openParties('CUSTOMER')">👥 Customers</div><div class="item" onclick="openParties('SUPPLIER')">🏭 Suppliers</div><div class="item" onclick="openExpensePage()">💸 Expenses</div><div class="item" onclick="openRecycleBin()">♻️ Recycle Bin</div><div class="item" onclick="openReports()">📈 GST Reports</div><div class="item" onclick="openProfitReport()">💹 Profit & Loss Report</div><div class="item" onclick="openStockReport()">📦 Stock Report & Low Stock Alert</div><div class="item" onclick="openOutstandingReport()">📒 Customer Outstanding Report</div><div class="item" onclick="openCustomerPayments()">💰 Customer Payment / Receipt</div><div class="item" onclick="openBackupPage()">🗄️ Backup & Export</div></div>
 </div>
 <div id="productPage">
 <div class="card"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>📦 Product Management</h2></div>
@@ -158,7 +158,7 @@
 </div>
 
 
-<div id="stockPage">
+<div id="profitPage"><div class="card no-print"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>💹 Profit & Loss Report</h2><p class="small">Estimated profit is calculated at 15% of product purchase cost. GST is excluded from profit. Expenses are deducted to show estimated net profit.</p><div class="form-grid"><div><label>From Date</label><input type="date" id="profitFromDate"></div><div><label>To Date</label><input type="date" id="profitToDate"></div><div style="align-self:end"><button onclick="loadProfitReport()">Show Report</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div></div><p id="profitMessage" class="small"></p></div><div id="profitPrintArea"><div class="card"><h3>Profit Summary (15% on Purchase Cost)</h3><div class="form-grid"><div><label>Sales (before GST)</label><h3 id="profitSales">₹0.00</h3></div><div><label>Purchase Cost of Sold Products</label><h3 id="profitCost">₹0.00</h3></div><div><label>Estimated Gross Profit (15%)</label><h3 id="profitGross">₹0.00</h3></div><div><label>Business Expenses</label><h3 id="profitExpenses">₹0.00</h3></div><div><label>Estimated Net Profit</label><h3 id="profitNet">₹0.00</h3></div></div><p class="small">Cost = sold quantity × current product purchase price. Gross profit = 15% of cost. Net profit = gross profit − recorded expenses.</p></div><div class="card"><h3>Invoice-wise Profit</h3><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Sales Before GST</th><th>Estimated Cost</th><th>Estimated Profit</th></tr></thead><tbody id="profitInvoiceRows"></tbody></table></div></div><div class="card"><h3>Expense Details</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody id="profitExpenseRows"></tbody></table></div></div></div></div><div id="stockPage">
  <div class="card no-print"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>📦 Stock Report & Low Stock Alert</h2><p class="small">Live stock based on the current_stock value saved in Products. This report does not change stock quantities.</p>
   <div class="form-grid">
    <div><label>Low Stock Alert: show products at or below</label><input id="lowStockLimit" type="number" min="0" step="1" value="5"></div>
@@ -223,7 +223,7 @@ const SUPABASE_URL="https://nbzbmttmrxqljsgekrpl.supabase.co";
 const SUPABASE_KEY="sb_publishable_nFL140e3jTOH8TZswp1GyQ_fW_7lTek";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let products=[],editingId=null,parties=[],editingPartyId=null,currentPartyType="CUSTOMER",invoiceProducts=[],editingInvoiceId=null,invoiceItemsAlreadySaved=false,purchaseProducts=[],purchaseSuppliers=[],invoiceCustomerPhones={};
-function hideAllPages(){["login","dashboard","resetPage","productPage","partyPage","invoicePage","purchasePage","expensePage","recyclePage","reportsPage","stockPage","outstandingPage","paymentsPage","backupPage"].forEach(id=>document.getElementById(id).style.display="none")}
+function hideAllPages(){["login","dashboard","resetPage","productPage","partyPage","invoicePage","purchasePage","expensePage","recyclePage","reportsPage","stockPage","outstandingPage","paymentsPage","profitPage","backupPage"].forEach(id=>document.getElementById(id).style.display="none")}
 function showLogin(){hideAllPages();document.getElementById("login").style.display="block"}
 function showDashboard(){hideAllPages();document.getElementById("dashboard").style.display="block";runAutomaticBackup()}
 function backToDashboard(){showDashboard()}
@@ -452,6 +452,40 @@ async function deletePurchaseBill(id,label){
 
 
 /* STOCK REPORT AND LOW STOCK ALERT */
+
+function openProfitReport(){
+ hideAllPages();document.getElementById("profitPage").style.display="block";
+ const today=getLocalInvoiceDate();if(!profitToDate.value)profitToDate.value=today;
+ if(!profitFromDate.value){const d=new Date();d.setDate(1);profitFromDate.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"}
+ loadProfitReport();
+}
+async function loadProfitReport(){
+ const msg=profitMessage,from=profitFromDate.value,to=profitToDate.value;
+ if(!from||!to){msg.innerText="Please select both dates.";return}
+ if(from>to){msg.innerText="From Date cannot be after To Date.";return}
+ msg.innerText="Calculating estimated profit...";
+ const results=await Promise.all([
+  db.from("sales_invoices").select("id,invoice_no,invoice_number,invoice_date,sub_total,discount").is("deleted_at",null).gte("invoice_date",from).lte("invoice_date",to).order("invoice_date",{ascending:true}),
+  db.from("expense").select("id,expense_date,category,description,amount").is("deleted_at",null).gte("expense_date",from).lte("expense_date",to).order("expense_date",{ascending:true})
+ ]);
+ const invRes=results[0],expenseRes=results[1];
+ if(invRes.error||expenseRes.error){msg.innerText="Report error: "+(invRes.error?.message||expenseRes.error?.message);return}
+ const invoices=invRes.data||[],expenses=expenseRes.data||[],ids=invoices.map(x=>x.id);
+ let items=[];
+ if(ids.length){const r=await db.from("sales_invoice_items").select("invoice_id,product_id,quantity,rate").in("invoice_id",ids);if(r.error){msg.innerText="Invoice items error: "+r.error.message;return}items=r.data||[]}
+ const productIds=[...new Set(items.map(x=>x.product_id).filter(Boolean))];let prices={};
+ if(productIds.length){const r=await db.from("products").select("id,purchase_price").in("id",productIds);if(r.error){msg.innerText="Product purchase prices error: "+r.error.message;return}(r.data||[]).forEach(p=>prices[p.id]=Number(p.purchase_price||0))}
+ const byInvoice={};invoices.forEach(i=>byInvoice[i.id]={sales:0,cost:0});
+ items.forEach(it=>{const r=byInvoice[it.invoice_id];if(!r)return;r.sales+=Number(it.quantity||0)*Number(it.rate||0);r.cost+=Number(it.quantity||0)*Number(prices[it.product_id]||0)});
+ let totalSales=0,totalCost=0;
+ const rows=invoices.map(i=>{const v=byInvoice[i.id]||{sales:0,cost:0};const sales=Math.max(0,v.sales-Number(i.discount||0));const cost=v.cost;const profit=cost*.15;totalSales+=sales;totalCost+=cost;return "<tr><td>"+escapeHTML(i.invoice_no||i.invoice_number||"")+"</td><td>"+escapeHTML(i.invoice_date||"")+"</td><td>"+money(sales)+"</td><td>"+money(cost)+"</td><td>"+money(profit)+"</td></tr>"});
+ const gross=Math.round((totalCost*.15+Number.EPSILON)*100)/100,expenseTotal=expenses.reduce((a,x)=>a+Number(x.amount||0),0),net=Math.round((gross-expenseTotal+Number.EPSILON)*100)/100;
+ profitSales.innerText=money(totalSales);profitCost.innerText=money(totalCost);profitGross.innerText=money(gross);profitExpenses.innerText=money(expenseTotal);profitNet.innerText=money(net);
+ profitInvoiceRows.innerHTML=rows.join("")||'<tr><td colspan="5">No sales invoices for this period</td></tr>';
+ profitExpenseRows.innerHTML=expenses.map(x=>"<tr><td>"+escapeHTML(x.expense_date||"")+"</td><td>"+escapeHTML(x.category||"")+"</td><td>"+escapeHTML(x.description||"")+"</td><td>"+money(x.amount)+"</td></tr>").join("")||'<tr><td colspan="4">No expenses for this period</td></tr>';
+ msg.innerText="Report ready. "+invoices.length+" invoice(s), "+expenses.length+" expense(s). Profit is estimated using current product purchase prices.";
+}
+
 function openStockReport(){
  hideAllPages();
  document.getElementById("stockPage").style.display="block";
