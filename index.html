@@ -235,7 +235,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){hide
 db.auth.getSession().then(({data})=>{if(data.session)restoreLastPage();else showLogin()});
 /* AUTOMATIC BACKUP + EXCEL EXPORT */
 let backupCheckStarted=false;
-const BACKUP_TABLES=["products","parties","sales_invoices","sales_invoice_items","purchase_bills","purchase_bill_items","expense"];
+const BACKUP_TABLES=["products","parties","sales_invoices","sales_invoice_items","purchase_bills","purchase_bill_items","payments","expense"];
 function openBackupPage(){hideAllPages();document.getElementById("backupPage").style.display="block";refreshBackupStatus()}
 async function getBackupUser(){const {data,error}=await db.auth.getUser();if(error||!data?.user)throw new Error("Please login again to use backup.");return data.user}
 async function collectBackupData(){
