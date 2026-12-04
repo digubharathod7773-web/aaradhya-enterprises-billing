@@ -603,9 +603,13 @@ async function saveInvoice(){
  let msg=invoiceMessage,btn=saveInvoiceBtn,customer=invoiceCustomer.value,rows=[...document.querySelectorAll("#invoiceItems tr")],tot=calculateInvoice();
  if(!customer){msg.innerText="Please select a customer";return}
  if(!invoiceDate.value){msg.innerText="Please select the invoice date";invoiceDate.focus();return}
- let savedRows=rows.filter(r=>r.dataset.savedItem==="true"),newRows=rows.filter(r=>r.dataset.savedItem!=="true");
- if(!savedRows.length&&!newRows.length){msg.innerText="Please add a product before saving.";return}
- if(rows.some(r=>!r.querySelector(".pselect").value||Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please select product and valid quantity in every row";return}
+ // Ignore the extra completely empty row added when an existing invoice is opened.
+ const incompleteRow=rows.find(r=>{const selected=r.querySelector(".pselect").value;const qty=Number(r.querySelector(".qty").value||0);const rate=Number(r.querySelector(".rate").value||0);const gst=Number(r.querySelector(".gst").value||0);return !selected&&(qty!==1||rate!==0||gst!==0)});
+ if(incompleteRow){msg.innerText="Please select a product in the partially filled row or clear that row.";return}
+ const activeRows=rows.filter(r=>!!r.querySelector(".pselect").value);
+ let savedRows=activeRows.filter(r=>r.dataset.savedItem==="true"),newRows=activeRows.filter(r=>r.dataset.savedItem!=="true");
+ if(!activeRows.length){msg.innerText="Please add a product before saving.";return}
+ if(activeRows.some(r=>Number(r.querySelector(".qty").value)<=0)){msg.innerText="Please enter a valid quantity in every selected product row";return}
  if(tot.paid>tot.grand){msg.innerText="Paid amount cannot exceed invoice total";return}
  btn.disabled=true;
  try{
