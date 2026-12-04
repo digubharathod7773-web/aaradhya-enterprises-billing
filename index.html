@@ -66,7 +66,7 @@
 <div class="card"><button class="logout" onclick="logout()">Logout</button><h2>Dashboard</h2><p>Welcome to Aaradhya Enterprises</p></div>
 <div class="card"><h3>Company Details</h3><b>Aaradhya Enterprises</b><p>GSTIN: 24CATPR6765C1Z7</p><p>Opp. Satyam Hall, Panchasar Road, Morbi 363641</p><p>Contact: 95108 99998</p></div>
 <h3>Business Modules</h3><div class="menu">
-<div class="item">📊 Dashboard</div><div class="item" onclick="openInvoice()">🧾 Sales Entry / GST Invoice</div><div class="item" onclick="openPurchasePage()">🛒 Purchase Entries</div><div class="item" onclick="openProducts()">📦 Products & Stock</div><div class="item" onclick="openParties('CUSTOMER')">👥 Customers</div><div class="item" onclick="openParties('SUPPLIER')">🏭 Suppliers</div><div class="item" onclick="openExpensePage()">💸 Expenses</div><div class="item" onclick="openRecycleBin()">♻️ Recycle Bin</div><div class="item" onclick="openReports()">📈 GST Reports</div><div class="item" onclick="openStockReport()">📦 Stock Report & Low Stock Alert</div><div class="item" onclick="openOutstandingReport()">📒 Customer Outstanding Report</div><div class="item" onclick="openBackupPage()">🗄️ Backup & Export</div></div>
+<div class="item">📊 Dashboard</div><div class="item" onclick="openInvoice()">🧾 Sales Entry / GST Invoice</div><div class="item" onclick="openPurchasePage()">🛒 Purchase Entries</div><div class="item" onclick="openProducts()">📦 Products & Stock</div><div class="item" onclick="openParties('CUSTOMER')">👥 Customers</div><div class="item" onclick="openParties('SUPPLIER')">🏭 Suppliers</div><div class="item" onclick="openExpensePage()">💸 Expenses</div><div class="item" onclick="openRecycleBin()">♻️ Recycle Bin</div><div class="item" onclick="openReports()">📈 GST Reports</div><div class="item" onclick="openStockReport()">📦 Stock Report & Low Stock Alert</div><div class="item" onclick="openOutstandingReport()">📒 Customer Outstanding Report</div><div class="item" onclick="openCustomerPayments()">💰 Customer Payment / Receipt</div><div class="item" onclick="openBackupPage()">🗄️ Backup & Export</div></div>
 </div>
 <div id="productPage">
 <div class="card"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>📦 Product Management</h2></div>
@@ -189,6 +189,19 @@
  </div>
 </div>
 
+<div id="paymentsPage">
+ <div class="card no-print"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>💰 Customer Payment / Receipt Entry</h2><p class="small">Record every part-payment with its actual date. Each receipt is linked to its sales invoice and updates the invoice balance.</p></div>
+ <div class="card no-print"><h3>Receive Payment</h3><div class="form-grid">
+  <div><label>Customer *</label><select id="receiptCustomer" onchange="loadReceiptInvoices()"><option value="">Select Customer</option></select></div>
+  <div><label>Invoice *</label><select id="receiptInvoice" onchange="showReceiptInvoiceBalance()"><option value="">Select Invoice</option></select></div>
+  <div><label>Payment Date *</label><input id="receiptDate" type="date"></div>
+  <div><label>Amount Received (₹) *</label><input id="receiptAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
+  <div><label>Payment Mode</label><select id="receiptMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option><option value="Cheque">Cheque</option><option value="Other">Other</option></select></div>
+  <div><label>Reference / UTR / Cheque No.</label><input id="receiptReference" placeholder="Optional"></div>
+  <div style="grid-column:1/-1"><label>Notes</label><input id="receiptNotes" placeholder="Optional note"></div>
+ </div><p id="receiptInvoiceInfo" class="small"></p><button id="saveReceiptBtn" onclick="saveCustomerReceipt()">Save Payment</button><button class="secondary" onclick="clearReceiptForm()">Clear</button><p id="receiptMessage" class="small"></p></div>
+ <div class="card"><h3>Payment History</h3><div class="form-grid no-print"><div><label>Filter Customer</label><select id="receiptHistoryCustomer" onchange="loadReceiptHistory()"><option value="">All Customers</option></select></div><div><label>From Date</label><input id="receiptFromDate" type="date" onchange="loadReceiptHistory()"></div><div><label>To Date</label><input id="receiptToDate" type="date" onchange="loadReceiptHistory()"></div></div><button class="no-print" onclick="loadReceiptHistory()">Refresh History</button><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>Amount Received</th><th>Mode</th><th>Reference</th><th>Notes</th></tr></thead><tbody id="receiptHistoryRows"></tbody></table></div><p id="receiptHistoryMessage" class="small"></p></div>
+</div>
 <div id="expensePage">
  <div class="card"><button class="secondary" onclick="backToDashboard()">← Dashboard</button><button class="logout" onclick="logout()">Logout</button><h2>💸 Expense Entries</h2><p class="small">Saved expenses. This screen currently provides viewing and deletion of existing expense records.</p><button onclick="loadExpenses()">Refresh</button><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Payment</th><th>Action</th></tr></thead><tbody id="expenseTable"></tbody></table></div><p id="expenseMessage" class="small"></p></div>
 </div>
@@ -210,7 +223,7 @@ const SUPABASE_URL="https://nbzbmttmrxqljsgekrpl.supabase.co";
 const SUPABASE_KEY="sb_publishable_nFL140e3jTOH8TZswp1GyQ_fW_7lTek";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let products=[],editingId=null,parties=[],editingPartyId=null,currentPartyType="CUSTOMER",invoiceProducts=[],editingInvoiceId=null,invoiceItemsAlreadySaved=false,purchaseProducts=[],purchaseSuppliers=[],invoiceCustomerPhones={};
-function hideAllPages(){["login","dashboard","resetPage","productPage","partyPage","invoicePage","purchasePage","expensePage","recyclePage","reportsPage","stockPage","outstandingPage","backupPage"].forEach(id=>document.getElementById(id).style.display="none")}
+function hideAllPages(){["login","dashboard","resetPage","productPage","partyPage","invoicePage","purchasePage","expensePage","recyclePage","reportsPage","stockPage","outstandingPage","paymentsPage","backupPage"].forEach(id=>document.getElementById(id).style.display="none")}
 function showLogin(){hideAllPages();document.getElementById("login").style.display="block"}
 function showDashboard(){hideAllPages();document.getElementById("dashboard").style.display="block";runAutomaticBackup()}
 function backToDashboard(){showDashboard()}
@@ -523,6 +536,71 @@ async function loadOutstandingReport(){
  msg.innerText=`Report ready. ${rows.length} customer(s) with invoices or opening balance.`;
 }
 
+async function openCustomerPayments(){
+ hideAllPages();paymentsPage.style.display="block";receiptMessage.innerText="";receiptDate.value=getLocalInvoiceDate();
+ const {data:customers,error}=await db.from("parties").select("id,name").is("deleted_at",null).in("party_type",["CUSTOMER","BOTH"]).order("name");
+ if(error){receiptMessage.innerText="Customer load error: "+error.message;return}
+ const opts=(customers||[]).map(c=>'<option value="'+c.id+'">'+escapeHTML(c.name)+'</option>').join("");
+ receiptCustomer.innerHTML='<option value="">Select Customer</option>'+opts;
+ receiptHistoryCustomer.innerHTML='<option value="">All Customers</option>'+opts;
+ receiptInvoice.innerHTML='<option value="">Select Invoice</option>';receiptInvoiceInfo.innerText="";
+ await loadReceiptHistory();
+}
+async function loadReceiptInvoices(){
+ const customerId=receiptCustomer.value;receiptInvoice.innerHTML='<option value="">Loading...</option>';receiptInvoiceInfo.innerText="";
+ if(!customerId){receiptInvoice.innerHTML='<option value="">Select Invoice</option>';return}
+ const {data,error}=await db.from("sales_invoices").select("id,invoice_no,invoice_number,invoice_date,grand_total,paid_amount").eq("customer_id",customerId).is("deleted_at",null).order("invoice_date",{ascending:false});
+ if(error){receiptInvoice.innerHTML='<option value="">Could not load invoices</option>';receiptMessage.innerText=error.message;return}
+ const due=(data||[]).filter(i=>Number(i.grand_total||0)-Number(i.paid_amount||0)>0.009);
+ receiptInvoice.innerHTML='<option value="">Select Invoice</option>'+due.map(i=>'<option value="'+i.id+'" data-total="'+Number(i.grand_total||0)+'" data-paid="'+Number(i.paid_amount||0)+'">'+escapeHTML(i.invoice_no||i.invoice_number||"Invoice")+' | '+escapeHTML(i.invoice_date||"")+' | Due '+money(Number(i.grand_total||0)-Number(i.paid_amount||0))+'</option>').join("");
+ if(!due.length)receiptInvoiceInfo.innerText="This customer has no unpaid invoices.";
+}
+function showReceiptInvoiceBalance(){
+ const o=receiptInvoice.options[receiptInvoice.selectedIndex];if(!o||!o.value){receiptInvoiceInfo.innerText="";return}
+ const total=Number(o.dataset.total||0),paid=Number(o.dataset.paid||0);
+ receiptInvoiceInfo.innerText="Invoice Total: "+money(total)+" | Already Received: "+money(paid)+" | Balance: "+money(Math.max(0,total-paid));
+}
+function clearReceiptForm(){receiptInvoice.value="";receiptDate.value=getLocalInvoiceDate();receiptAmount.value="";receiptMode.value="Cash";receiptReference.value="";receiptNotes.value="";receiptInvoiceInfo.innerText="";receiptMessage.innerText=""}
+async function saveCustomerReceipt(){
+ const customerId=receiptCustomer.value,invoiceId=receiptInvoice.value,amount=Number(receiptAmount.value||0),date=receiptDate.value,btn=saveReceiptBtn;
+ if(!customerId){receiptMessage.innerText="Please select a customer.";return}
+ if(!invoiceId){receiptMessage.innerText="Please select an unpaid invoice.";return}
+ if(!date){receiptMessage.innerText="Please select payment date.";return}
+ if(!(amount>0)){receiptMessage.innerText="Please enter a valid received amount.";return}
+ const {data:inv,error:ie}=await db.from("sales_invoices").select("id,grand_total,paid_amount,invoice_no,invoice_number").eq("id",invoiceId).single();
+ if(ie){receiptMessage.innerText="Invoice check failed: "+ie.message;return}
+ const oldPaid=Number(inv.paid_amount||0),balance=Math.max(0,Number(inv.grand_total||0)-oldPaid);
+ if(amount>balance+0.005){receiptMessage.innerText="Amount cannot exceed current balance "+money(balance);return}
+ btn.disabled=true;receiptMessage.innerText="Saving payment...";
+ try{
+  const {data:payment,error:pe}=await db.from("payments").insert([{party_id:customerId,invoice_id:invoiceId,payment_date:date,payment_type:"RECEIVED",amount,payment_mode:receiptMode.value,reference_no:receiptReference.value.trim()||null,notes:receiptNotes.value.trim()||null}]).select("id").single();
+  if(pe)throw pe;
+  const newPaid=Math.round((oldPaid+amount+Number.EPSILON)*100)/100;
+  const {data:updated,error:ue}=await db.from("sales_invoices").update({paid_amount:newPaid}).eq("id",invoiceId).select("id,paid_amount").single();
+  if(ue||!updated||Math.abs(Number(updated.paid_amount)-newPaid)>0.005){
+   await db.from("payments").delete().eq("id",payment.id);
+   throw ue||new Error("Invoice received amount did not update.");
+  }
+  receiptMessage.innerText="Payment saved. "+money(amount)+" received for "+(inv.invoice_no||inv.invoice_number)+". Remaining balance: "+money(balance-amount)+".";
+  receiptAmount.value="";receiptReference.value="";receiptNotes.value="";
+  await loadReceiptInvoices();await loadReceiptHistory();
+  if(typeof loadOutstandingReport==="function")loadOutstandingReport();
+ }catch(e){receiptMessage.innerText="Payment save failed: "+(e.message||String(e))}
+ finally{btn.disabled=false}
+}
+async function loadReceiptHistory(){
+ receiptHistoryRows.innerHTML='<tr><td colspan="7">Loading...</td></tr>';receiptHistoryMessage.innerText="";
+ let q=db.from("payments").select("id,party_id,invoice_id,payment_date,amount,payment_mode,reference_no,notes").eq("payment_type","RECEIVED").is("deleted_at",null).order("payment_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+ if(receiptHistoryCustomer.value)q=q.eq("party_id",receiptHistoryCustomer.value);
+ if(receiptFromDate.value)q=q.gte("payment_date",receiptFromDate.value);
+ if(receiptToDate.value)q=q.lte("payment_date",receiptToDate.value);
+ const {data,error}=await q;if(error){receiptHistoryRows.innerHTML="";receiptHistoryMessage.innerText="History load error: "+error.message;return}
+ const [{data:customers},{data:invoices}]=await Promise.all([db.from("parties").select("id,name"),db.from("sales_invoices").select("id,invoice_no,invoice_number")]);
+ const names=Object.fromEntries((customers||[]).map(x=>[x.id,x.name])),nos=Object.fromEntries((invoices||[]).map(x=>[x.id,x.invoice_no||x.invoice_number||""]));
+ receiptHistoryRows.innerHTML=(data||[]).map(x=>'<tr><td>'+escapeHTML(x.payment_date||"")+'</td><td>'+escapeHTML(names[x.party_id]||"")+'</td><td>'+escapeHTML(nos[x.invoice_id]||"")+'</td><td><b>'+money(x.amount)+'</b></td><td>'+escapeHTML(x.payment_mode||"")+'</td><td>'+escapeHTML(x.reference_no||"")+'</td><td>'+escapeHTML(x.notes||"")+'</td></tr>').join("")||'<tr><td colspan="7">No payment entries found</td></tr>';
+ const total=(data||[]).reduce((sum,x)=>sum+Number(x.amount||0),0);receiptHistoryMessage.innerText="Showing "+(data||[]).length+" receipt(s). Total received in this view: "+money(total);
+}
+
 function openExpensePage(){hideAllPages();expensePage.style.display="block";loadExpenses()}
 async function loadExpenses(){expenseTable.innerHTML="<tr><td colspan='6'>Loading...</td></tr>";let {data,error}=await db.from("expense").select("id,expense_date,category,description,amount,payment_method,notes,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(200);if(error){expenseTable.innerHTML="";expenseMessage.innerText="Load error: "+error.message;return}expenseMessage.innerText="";expenseTable.innerHTML=(data||[]).map(e=>`<tr><td>${escapeHTML(e.expense_date||"")}</td><td>${escapeHTML(e.category||"")}</td><td>${escapeHTML(e.description||"")}</td><td>${money(e.amount)}</td><td>${escapeHTML(e.payment_method||"")}</td><td><button class="danger" onclick="deleteExpense('${encodeURIComponent(JSON.stringify(e))}')">Delete</button></td></tr>`).join("")||"<tr><td colspan='6'>No expense entries found</td></tr>"}
 async function deleteExpense(encoded){let e;try{e=JSON.parse(decodeURIComponent(encoded))}catch(_){alert("Could not identify this expense row.");return}if(!e.id){alert("This expense has no ID. Please refresh after running the expense ID SQL step.");return}let label=(e.category||"Expense")+" - "+(e.expense_date||"")+" - ₹"+Number(e.amount||0).toFixed(2);if(!confirm("Move "+label+" to Recycle Bin?"))return;let {error}=await db.from("expense").update({deleted_at:new Date().toISOString()}).eq("id",e.id);if(error){alert("Expense move error: "+error.message);return}alert("Expense moved to Recycle Bin.");loadExpenses()}
@@ -681,6 +759,7 @@ function restoreLastPage(){
  if(page==="reportsPage")return openReports();
  if(page==="stockPage")return openStockReport();
  if(page==="outstandingPage")return openOutstandingReport();
+ if(page==="paymentsPage")return openCustomerPayments();
  if(page==="backupPage")return openBackupPage();
  showDashboard();
 }
